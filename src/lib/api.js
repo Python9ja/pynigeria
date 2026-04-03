@@ -1,8 +1,5 @@
+import { API_BASE_URL } from "@/constants";
 import axios from "axios";
-
-const backend_host = "http://localhost:8000/api/v1"
-const pro_backend_host = "https://pynigeria-backend.onrender.com/api/v1"
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || pro_backend_host ;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -28,7 +25,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && typeof window !== "undefined") {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/account/signin";
+      window.location.href = "/login";
     }
     return Promise.reject(error);
   }
@@ -88,6 +85,18 @@ export const login = async (data) => {
 export const loginJWT = async (data) => {
   const config   = await withCsrf();
   const response = await api.post("/jobs/login/", data, config);
+  return response.data;
+};
+
+/**
+ * TODO: fill in TOTP login
+ * Log in with TOTP (email and OTP token)
+ * POST /auth/totp-login/
+ * Returns: { access, refresh }
+ */
+export const loginTOTP = async (data) => {
+  const config   = await withCsrf();
+  const response = await api.post("/authentication/totp-login/", data, config);
   return response.data;
 };
 
