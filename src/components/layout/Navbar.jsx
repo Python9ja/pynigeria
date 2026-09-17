@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import Avatar from "@/components/ui/Avatar";
 import C from "@/styles/colors"
-import { FiBell } from "react-icons/fi";
+const FiBell = ({ size = 20, color = "white" }) => (<i className="fas fa-bell" style={{ fontSize: size, color, display: "inline-block" }} aria-hidden="true" />);
 import { useNotifications } from "@/hooks/useNotifications";
 
 const NAV_LINKS = [
@@ -19,7 +19,7 @@ const NAV_LINKS = [
 ];
 
 // Pages where the nav should be completely hidden
-const HIDDEN_PATHS = ["/register", "/login"];
+const HIDDEN_PATHS = ["/register", "/login","/survey/2026"];
 
 const ms = (name, extra = {}) => (
   <span className="material-symbols-outlined" style={{ fontSize: 20, verticalAlign: "middle", ...extra }}>{name}</span>

@@ -66,7 +66,7 @@ export default function Nav() {
     return path.startsWith(href);
   };
 
-  if (HIDDEN_PATHS.includes(path)) return null;
+  if (HIDDEN_PATHS.some((p) => path === p || path.startsWith(p + "/"))) return null;
 
   // Use solid bg on inner pages, transparent on home hero
   const isHome       = path === "/";
