@@ -1,6 +1,6 @@
-// PyNigeria Developer Survey 2026 — baked stats from 206 responses.
+// Python9ja Developer Survey 2026 — baked stats from 60 responses.
 // Generated from the raw CSV; do not edit numbers by hand.
-export const META = { total: 206, period: "June – September 2026" };
+export const META = { total: 60, period: "June – September 2026" };
 
 export const HERO = [
   { value: "68.3%", label: "have 3+ years in tech" },

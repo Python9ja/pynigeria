@@ -115,6 +115,30 @@ function FloatingBar() {
 const inOrder = (items, labels) =>
   labels.map(l => items.find(i => i.label === l)).filter(Boolean);
 
+/* ── Chapter strip: a color-coded map of every section, using the same accent
+   system the report runs on. Stands in for a hero photo — no external asset needed. ── */
+function ChapterStrip() {
+  const chapters = TOC.slice(1);
+  return (
+    <div>
+      <div style={{ display: "flex", height: 72, border: "1px solid rgba(240,255,240,0.45)" }}>
+        {chapters.map(c => (
+          <a key={c.id} href={`#${c.id}`} title={c.title}
+            style={{
+              flex: 1, minWidth: 0, background: ACCENTS[accentKeyFor(c.id)]?.dark || "#8DC63F",
+              display: "flex", alignItems: "flex-end", padding: "6px 5px", textDecoration: "none",
+            }}>
+            <span style={{ fontSize: 10, fontWeight: 800, color: "#070E08", letterSpacing: "-0.02em" }}>{c.num}</span>
+          </a>
+        ))}
+      </div>
+      <p style={{ fontSize: 12, color: "#6F8570", margin: "12px 0 0", lineHeight: 1.6 }}>
+        {chapters.length} chapters, one color each — tap any block to jump there.
+      </p>
+    </div>
+  );
+}
+
 /* ── Narrative atoms ── */
 const Hi = ({ children }) => {
   const t = useT();
@@ -144,6 +168,24 @@ const Lede = ({ children }) => {
   const t = useT();
   return <p style={{ fontSize: 16, lineHeight: 1.75, color: t.sub, maxWidth: 660, margin: "14px 0 26px" }}>{children}</p>;
 };
+const RankRow = ({ label, pct }) => {
+  const t = useT();
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "7px 0", borderBottom: `1px solid ${t.line}` }}>
+      <span style={{ color: t.text }}>{label}</span>
+      <strong style={{ color: t.accent, fontVariantNumeric: "tabular-nums" }}>{pct}%</strong>
+    </div>
+  );
+};
+const RankGroup = ({ title, children }) => {
+  const t = useT();
+  return (
+    <div>
+      <p style={{ fontSize: 11.5, color: t.faint, margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 800 }}>{title}</p>
+      {children}
+    </div>
+  );
+};
 
 /* ── Charts ── */
 const StatList = ({ items, max }) => {
@@ -169,21 +211,26 @@ const StatList = ({ items, max }) => {
 const Ring = ({ items, center, sub, size = 150, thick = 26 }) => {
   const t = useT();
   const pal = [t.accent, t.text, ...t.grays];
+  const segments = items.filter(i => i.pct > 0);
+  const r = (size - thick) / 2;
+  const cx = size / 2;
+  const circumference = 2 * Math.PI * r;
   let acc = 0;
-  const stops = items.filter(i => i.pct > 0).map((it, i) => {
-    const from = acc; acc += it.pct;
-    return `${pal[i % pal.length]} ${from}% ${acc}%`;
-  }).join(", ");
   return (
     <div className="swissIn" style={{ display: "flex", alignItems: "center", gap: 26, flexWrap: "wrap" }}>
-      <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
-        <div style={{
-          width: "100%", height: "100%",
-          background: `conic-gradient(from -90deg, ${stops})`,
-          WebkitMask: `radial-gradient(circle, transparent ${100 - (thick / size) * 100 - 1}%, black ${100 - (thick / size) * 100}%)`,
-          mask: `radial-gradient(circle, transparent ${100 - (thick / size) * 100 - 1}%, black ${100 - (thick / size) * 100}%)`,
-        }} />
-      </div>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ flexShrink: 0, transform: "rotate(-90deg)" }}>
+        {segments.map((it, i) => {
+          const dash = (it.pct / 100) * circumference;
+          const priorLen = (acc / 100) * circumference;
+          acc += it.pct;
+          return (
+            <circle key={it.label} cx={cx} cy={cx} r={r} fill="none"
+              stroke={pal[i % pal.length]} strokeWidth={thick}
+              strokeDasharray={`${dash} ${circumference - dash}`}
+              strokeDashoffset={-priorLen} />
+          );
+        })}
+      </svg>
       {/* the number IS the typography — it dominates the card */}
       <div style={{ flex: 1, minWidth: 180 }}>
         <div style={{ fontSize: "clamp(44px, 7vw, 68px)", fontWeight: 800, color: t.accent, lineHeight: 0.95, letterSpacing: "-2px", fontVariantNumeric: "tabular-nums" }}>{center}</div>
@@ -245,7 +292,7 @@ const Tiles = ({ items }) => {
 const BigStat = ({ value, label, sub }) => {
   const t = useT();
   return (
-    <div className="swissIn" style={{ borderTop: `1px solid ${t.line}`, paddingTop: 20 }}>
+    <div className="swissIn">
       <div style={{ fontSize: "clamp(60px, 9vw, 104px)", fontWeight: 800, color: t.accent, lineHeight: 0.9, letterSpacing: "-3px", fontVariantNumeric: "tabular-nums", wordBreak: "break-all" }}>{value}</div>
       <div style={{ fontSize: 13, color: t.text, marginTop: 12, lineHeight: 1.5, fontWeight: 700 }}>{label}</div>
       {sub && <div style={{ fontSize: 11.5, color: t.faint, marginTop: 4 }}>{sub}</div>}
@@ -288,15 +335,13 @@ function Fold({ id, num, title, insight, lede, children }) {
     <ThemeCtx.Provider value={theme}>
       <section id={id} style={{ borderTop: `2px solid ${theme.line}`, background: theme.bg, scrollMarginTop: 88 }}>
         <div style={{ maxWidth: 980, margin: "0 auto", padding: "48px 24px 0" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 20, alignItems: "start" }}>
-            <span style={{ fontSize: 15, fontWeight: 800, color: theme.accent, paddingTop: 10 }}>{num}</span>
-            <div style={{ minWidth: 0 }}>
-              <h2 style={{ margin: 0, fontSize: "clamp(30px, 5vw, 46px)", fontWeight: 800, color: theme.text, letterSpacing: "-1px", lineHeight: 1.05 }}>{title}</h2>
-              <p style={{ margin: "10px 0 0", fontSize: 14.5, color: theme.sub, lineHeight: 1.55, display: "flex", gap: 9, alignItems: "baseline" }}>
-                <span style={{ width: 9, height: 9, background: theme.accent, flexShrink: 0, display: "inline-block" }} />
-                {insight}
-              </p>
-            </div>
+          <div>
+            <div style={{ fontSize: "clamp(40px, 7vw, 72px)", fontWeight: 800, color: theme.accent, letterSpacing: "-2px", lineHeight: 0.9 }}>{num}</div>
+            <h2 style={{ margin: "8px 0 0", fontSize: "clamp(34px, 6vw, 52px)", fontWeight: 800, color: theme.text, letterSpacing: "-1.2px", lineHeight: 1.02 }}>{title}</h2>
+            <p style={{ margin: "14px 0 0", fontSize: 14.5, color: theme.sub, lineHeight: 1.55, display: "flex", gap: 9, alignItems: "baseline" }}>
+              <span style={{ width: 9, height: 9, background: theme.accent, flexShrink: 0, display: "inline-block" }} />
+              {insight}
+            </p>
           </div>
           <div style={{ paddingTop: 24 }}>
             {lede && <Lede>{lede}</Lede>}
@@ -380,12 +425,8 @@ export default function Survey2026Page() {
           </div>
 
           <div style={{ height: 40 }} />
-          <div style={{
-            width: "100%", aspectRatio: "21/9",
-            backgroundImage: "url(/survey-hero.jpg)", backgroundSize: "cover", backgroundPosition: "center",
-            border: "1px solid rgba(240,255,240,0.45)",
-          }} />
-          <p style={{ fontSize: 12, color: "#6F8570", margin: "12px 0 0" }}>Field period: {META.period}</p>
+          <ChapterStrip />
+          <p style={{ fontSize: 12, color: "#6F8570", margin: "16px 0 0" }}>Field period: {META.period}</p>
         </div>
         <div style={{ height: 64 }} />
       </header>
@@ -395,7 +436,7 @@ export default function Survey2026Page() {
         <IntroText />
         <div style={{ height: 38 }} />
         <h3 id="toc" style={{ margin: "0 0 6px", fontSize: 12.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#141D14", scrollMarginTop: 88 }}>Contents</h3>
-        <p style={{ margin: "0 0 16px", fontSize: 12.5, color: "#7A8A80" }}>Tap any section to jump straight to it.</p>
+        <p style={{ margin: "0 0 16px", fontSize: 12.5, color: "#7A8A80" }}>Jump straight to any section.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8 }}>
           {TOC.slice(1).map(t => (
             <a key={t.id} href={`#${t.id}`}
@@ -540,24 +581,16 @@ export default function Survey2026Page() {
           </ChartCard>
           <ChartCard title="Who earns above ₦1M?" note="share of the respondents earning above ₦1M">
             <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
-              <div>
-                <p style={{ fontSize: 11.5, color: "#7A8A80", margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 800 }}>By employment</p>
+              <RankGroup title="By employment">
                 {S6.byEmploymentAbove1M.map(x => (
-                  <div key={x.label} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "7px 0", borderBottom: "1px solid rgba(17,20,17,0.15)" }}>
-                    <span style={{ color: "#141D14" }}>{x.label}</span>
-                    <strong style={{ color: "#1E5F9E" }}>{Math.round(100 * x.count / topEarners)}%</strong>
-                  </div>
+                  <RankRow key={x.label} label={x.label} pct={Math.round(100 * x.count / topEarners)} />
                 ))}
-              </div>
-              <div>
-                <p style={{ fontSize: 11.5, color: "#7A8A80", margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 800 }}>By income source</p>
+              </RankGroup>
+              <RankGroup title="By income source">
                 {S6.bySourceAbove1M.map(x => (
-                  <div key={x.label} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "7px 0", borderBottom: "1px solid rgba(17,20,17,0.15)" }}>
-                    <span style={{ color: "#141D14" }}>{x.label}</span>
-                    <strong style={{ color: "#1E5F9E" }}>{Math.round(100 * x.count / topEarnersSrc)}%</strong>
-                  </div>
+                  <RankRow key={x.label} label={x.label} pct={Math.round(100 * x.count / topEarnersSrc)} />
                 ))}
-              </div>
+              </RankGroup>
             </div>
           </ChartCard>
         </Grid>
