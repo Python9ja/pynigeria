@@ -450,17 +450,17 @@ export default function Survey2026Page() {
 
       {/* ── 01 (dark) · visual-led ── */}
       <Fold id="sec-01" num="01" title="Who Are We?"
-        insight="68.3% have three or more years in tech. This is an experienced community, not a room of beginners."
+        insight="68.3% have three or more years in tech."
         lede="Skills and salaries get the attention. First, the people.">
         <Grid>
-          <ChartCard title="What best describes you?">
+          <ChartCard title="What best describes our Devs?">
             <Ring items={S1.describes} center="38.3%" sub="mid-level devs lead" />
           </ChartCard>
           <ChartCard title="Years of experience in tech">
             <StackBar items={S1.experience} />
           </ChartCard>
         </Grid>
-        <Shout>This is not a community of newcomers. <Hi>It never was.</Hi></Shout>
+        <Shout>Our community is full of. <Hi>experienced.</Hi></Shout>
         <Callout>
           More than two-thirds have spent at least three years in tech, spread across roles,
           stacks and career paths you won't always see on a résumé.
@@ -485,10 +485,9 @@ export default function Survey2026Page() {
       </Fold>
 
       {/* ── 02 (light) · text-led ── */}
-      <Fold id="sec-02" num="02" title="Learning Without a Map"
+      <Fold id="sec-02" num="02" title="How Do Our Devs Learn ? "
         insight="76.7% are self-taught. Mentorship — not tutorials — was the missing piece."
         lede="How did we get here? For most of us: free docs, late nights, and trial and error.">
-        <Shout>Self-taught isn't the exception here. <Hi>It's the norm.</Hi></Shout>
         <Quote from="data">
           Nobody said "I couldn't find tutorials." They said nobody showed them the way.
         </Quote>
@@ -502,11 +501,11 @@ export default function Survey2026Page() {
       </Fold>
 
       {/* ── 03 (dark) · text-led ── */}
-      <Fold id="sec-03" num="03" title="From Learning to Earning"
+      <Fold id="sec-03" num="03" title="When and How Do Our Developers Earn"
         insight="67.6% waited a year or more for their first paid gig."
         lede="Learning to code is exciting. Getting paid for it is a different story.">
         <Shout>Two out of three waited <Hi>a year or more</Hi> for their first yes.</Shout>
-        <Quote from="reader">"When is this going to pay off?" — asked at 2am, more than once.</Quote>
+        <Quote from="reader">"When is this going to pay off?" </Quote>
         <Callout>
           The gap between being able to build and being paid to build is the hardest stretch of
           the journey. Experience alone doesn't close it.
