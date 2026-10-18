@@ -485,14 +485,14 @@ export default function Survey2026Page() {
       </Fold>
 
       {/* ── 02 (light) · text-led ── */}
-      <Fold id="sec-02" num="02" title="How Do Our Devs Learn ? "
+      <Fold id="sec-02" num="02" title="Learning without a Map "
         insight="76.7% are self-taught. Mentorship — not tutorials — was the missing piece."
         lede="How did we get here? For most of us: free docs, late nights, and trial and error.">
         <Quote from="data">
           Nobody said "I couldn't find tutorials." They said nobody showed them the way.
         </Quote>
         <Callout>Information was never the problem. Knowing what to do with it was.</Callout>
-        <ChartCard title="How did you primarily learn to code?">
+        <ChartCard title="How did our developers learn to code?">
           <StackBar items={S2.learn} />
         </ChartCard>
         <ChartCard title="Biggest challenge when starting out" note="themes grouped from free-text + option answers">
@@ -501,7 +501,7 @@ export default function Survey2026Page() {
       </Fold>
 
       {/* ── 03 (dark) · text-led ── */}
-      <Fold id="sec-03" num="03" title="When and How Do Our Developers Earn"
+      <Fold id="sec-03" num="03" title="From Learning to Earning"
         insight="67.6% waited a year or more for their first paid gig."
         lede="Learning to code is exciting. Getting paid for it is a different story.">
         <Shout>Two out of three waited <Hi>a year or more</Hi> for their first yes.</Shout>
