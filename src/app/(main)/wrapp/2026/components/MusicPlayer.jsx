@@ -25,19 +25,27 @@ const pill = {
   gap: 6,
 };
 
+const EQ = (
+  <span className="eq" aria-hidden="true">
+    <i /><i /><i />
+  </span>
+);
+
 export default function MusicPlayer({ chapter = 0 }) {
   const [playing, setPlaying] = React.useState(false);
+  const [override, setOverride] = React.useState(null); // null = follow chapter
   const audioRef = React.useRef(null);
   const playingRef = React.useRef(false);
   const chapterRef = React.useRef(chapter);
   chapterRef.current = chapter;
 
   const trackFor = (ch) => TRACKS[Math.min(Math.max(ch, 0), TRACKS.length - 1)];
+  const effectiveIdx = override ?? chapter;
 
   // create the audio element once (client only)
   React.useEffect(() => {
     const a = new Audio();
-    a.loop = true; // chapter song loops until you move to the next chapter
+    a.loop = true;
     a.preload = 'none';
     audioRef.current = a;
     return () => {
@@ -46,12 +54,26 @@ export default function MusicPlayer({ chapter = 0 }) {
     };
   }, []);
 
+  const loadAndPlay = (i, { forcePlay = false } = {}) => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.src = trackFor(i).src;
+    a.currentTime = 0;
+    if (playingRef.current || forcePlay) {
+      a.play()
+        .then(() => {
+          playingRef.current = true;
+          setPlaying(true);
+        })
+        .catch(() => {});
+    }
+  };
+
   // autoplay attempt — browsers block sound autoplay, so fall back to
   // starting on the first interaction anywhere on the page.
   React.useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-
     const tryPlay = () => {
       if (!a.src) a.src = trackFor(chapterRef.current).src;
       a.play()
@@ -61,9 +83,7 @@ export default function MusicPlayer({ chapter = 0 }) {
         })
         .catch(() => {});
     };
-
     tryPlay();
-
     const onFirst = () => {
       tryPlay();
       cleanup();
@@ -79,16 +99,11 @@ export default function MusicPlayer({ chapter = 0 }) {
     return cleanup;
   }, []);
 
-  // switch track whenever the chapter changes
+  // switch to the chapter's song whenever the chapter changes
   React.useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const track = trackFor(chapter);
-    a.src = track.src;
-    a.currentTime = 0;
-    if (playingRef.current) {
-      a.play().catch(() => {});
-    }
+    setOverride(null);
+    loadAndPlay(chapter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter]);
 
   const toggle = () => {
@@ -99,7 +114,7 @@ export default function MusicPlayer({ chapter = 0 }) {
       playingRef.current = false;
       setPlaying(false);
     } else {
-      if (!a.src) a.src = trackFor(chapterRef.current).src;
+      if (!a.src) a.src = trackFor(effectiveIdx).src;
       a.play()
         .then(() => {
           playingRef.current = true;
@@ -109,6 +124,14 @@ export default function MusicPlayer({ chapter = 0 }) {
     }
   };
 
+  const next = () => {
+    setOverride((prev) => {
+      const i = ((prev ?? chapter) + 1) % TRACKS.length;
+      loadAndPlay(i, { forcePlay: true });
+      return i;
+    });
+  };
+
   return (
     <div
       style={{
@@ -116,11 +139,17 @@ export default function MusicPlayer({ chapter = 0 }) {
         right: 28,
         top: 'calc(22px + env(safe-area-inset-top) + 44px)',
         zIndex: 6,
+        display: 'flex',
+        gap: 8,
+        alignItems: 'center',
       }}
     >
       <button type="button" style={pill} onClick={toggle} aria-label={playing ? 'Pause music' : 'Play music'}>
-        <span style={{ fontSize: 12 }}>{playing ? '⏸' : '▶'}</span>
-        ♫ {trackFor(chapter).label}
+        {playing ? EQ : <span style={{ fontSize: 12 }}>▶</span>}
+        ♫ {trackFor(effectiveIdx).label}
+      </button>
+      <button type="button" style={pill} onClick={next} aria-label="Next track">
+        ⏭
       </button>
     </div>
   );

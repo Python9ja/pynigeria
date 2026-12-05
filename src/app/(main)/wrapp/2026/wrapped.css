@@ -63,3 +63,42 @@ html,body{height:100%;margin:0;background:#06281F;font-family:Inter,system-ui,sa
 .cs{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:20px}.cs strong{display:block;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1}.cs em{font-style:normal;font-size:12px;font-weight:500;color:var(--mute)}
 .card .ft{position:absolute;left:20px;right:20px;bottom:16px;margin:0;font-size:11px;font-weight:500;line-height:1.35;color:var(--mute)}
 .btn{margin-top:24px;border:0;border-radius:28px;height:52px;padding:0 24px;font:500 16px Inter,sans-serif;background:#fff;color:var(--ink);cursor:pointer}
+
+/* ============ motion graphics ============ */
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:3px;height:100%;background:currentColor;border-radius:2px;transform-origin:bottom}
+
+@media (prefers-reduced-motion: no-preference){
+  /* equalizer bars on the music pill */
+  .eq i{animation:eqb .8s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.15s}
+  .eq i:nth-child(3){animation-delay:.3s}
+  @keyframes eqb{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+  /* slow aurora drift on gradient slides */
+  .aura,.aura2{background-size:200% 200%;animation:aurora 16s ease-in-out infinite alternate}
+  .night{background-size:220% 220%;animation:aurora 20s ease-in-out infinite alternate}
+  @keyframes aurora{from{background-position:0% 0%,100% 0%,0% 100%,100% 100%,0 0}to{background-position:100% 0%,0% 100%,100% 100%,0% 0%,0 0}}
+
+  /* floating ghost numerals */
+  .ghost{animation:drift 7s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-16px) rotate(1.5deg)}}
+  .gh2{animation:gh2pulse 6s ease-in-out infinite alternate}
+  @keyframes gh2pulse{from{opacity:.12}to{opacity:.2}}
+
+  /* gentle bob for stickers/tags */
+  .tag{animation:bob 4.5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(var(--rot,-4deg))}50%{transform:translateY(-9px) rotate(var(--rot,-4deg))}}
+
+  /* floating sticky notes */
+  .note{animation:notefloat 6s ease-in-out infinite alternate}
+  @keyframes notefloat{from{transform:translateY(0) rotate(var(--rot))}to{transform:translateY(-9px) rotate(var(--rot))}}
+
+  /* pulsing next button */
+  .nx{animation:nxpulse 2.4s ease-in-out infinite}
+  @keyframes nxpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.28)}50%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+
+  /* interactive lift */
+  .tile:hover{transform:translateY(-3px);transition:transform .25s ease}
+  .row:hover{transform:translateX(4px);transition:transform .25s ease}
+}
