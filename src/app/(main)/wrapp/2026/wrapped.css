@@ -103,5 +103,3 @@ html,body{height:100%;margin:0;background:#06281F;font-family:Inter,system-ui,sa
   .row:hover{transform:translateX(4px);transition:transform .25s ease}
 }
 
-/* scale-to-fit wrapper (used by the slide transitions) */
-.fit-scale{width:100%;display:flex;flex-direction:column;align-items:center;transform:scale(var(--fs,1));transform-origin:center center}
