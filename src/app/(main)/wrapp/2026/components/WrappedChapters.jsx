@@ -4,6 +4,7 @@ import React from 'react';
 import { useWrapped } from '../../../../../context/WrappedContext';
 import '../wrapped.css';
 import MusicPlayer from './MusicPlayer';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // ---------- helpers ----------
 const fmt = (n) => n.toLocaleString('en');
@@ -372,12 +373,12 @@ export function WrappedChapters() {
   React.useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
+    const fsEl = body.querySelector('.fit-scale');
     const fit = body.firstElementChild;
     const inEl = fit && fit.firstElementChild;
-    if (!inEl) return;
-    inEl.style.transform = '';
+    if (!fsEl || !fit || !inEl) return;
     const s = Math.max(0.5, Math.min(1, fit.clientHeight / (inEl.offsetHeight || 1), fit.clientWidth / (inEl.scrollWidth || 1)));
-    if (s < 1) inEl.style.transform = `scale(${s})`;
+    fsEl.style.setProperty('--fs', String(s));
   }, [i, beats]);
 
   const touch = React.useRef(null);
@@ -435,7 +436,22 @@ export function WrappedChapters() {
           <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="body" ref={bodyRef} aria-live="polite">
             <div className="fit">
-              <div className="in">{cur ? cur.html : null}</div>
+              <div className="in">
+                <div className="fit-scale">
+                  <AnimatePresence initial={false}>
+                    <motion.div
+                      key={`${currentMember.key}-${i}`}
+                      initial={{ opacity: 0, y: 48, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -48, scale: 0.98 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ width: '100%' }}
+                    >
+                      {cur ? cur.html : null}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
             </div>
           </div>
           <button className="nx" type="button" aria-label={i < beats.length - 1 ? 'Next' : 'Last screen'} onClick={next}>
