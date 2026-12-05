@@ -36,3 +36,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# sensitive / personal data — never commit
+/src/responses.csv
+/src/photos/
+/src/public/
+/public/devs/
+
+# nested node_modules (symlink inside wrapp/web)
+node_modules
