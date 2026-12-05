@@ -3,6 +3,7 @@
 import React from 'react';
 import { useWrapped } from '../../../../../context/WrappedContext';
 import '../wrapped.css';
+import MusicPlayer from './MusicPlayer';
 
 // ---------- helpers ----------
 const fmt = (n) => n.toLocaleString('en');
@@ -429,6 +430,7 @@ export function WrappedChapters() {
           <button className="demo" type="button" onClick={swap}>
             Demo · {currentMember.name} ⇄
           </button>
+          <MusicPlayer />
           <div className="zl" aria-hidden="true" onClick={prev} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="body" ref={bodyRef} aria-live="polite">
