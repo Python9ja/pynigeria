@@ -1,6 +1,15 @@
+'use client';
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { HIDDEN_PATHS } from "./Navbar";
 
 export default function Footer() {
+  const path = usePathname();
+  const isHiddenPath = HIDDEN_PATHS.some((h) => path === h || path.startsWith(h));
+
+  if (isHiddenPath) return null;
+
   return (
     <footer className="bg-gray-900 text-gray-400 py-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -30,7 +39,6 @@ export default function Footer() {
               <Link href="/login" className="hover:text-green-400 transition-colors">Sign In</Link>
             </div>
           </div>
-
           <div>
             <h4 className="text-white font-semibold mb-3 text-sm">Community</h4>
             <div className="flex flex-col gap-2 text-sm">
@@ -40,7 +48,6 @@ export default function Footer() {
             </div>
           </div>
         </div>
-
         <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
           <p>© {new Date().getFullYear()} Python 9ja.</p>
           <p className="text-green-500">🇳🇬 Empowering Nigerian Developers</p>
