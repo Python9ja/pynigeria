@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Exports and uploads — NEVER commit real WhatsApp exports
+exports/
+uploads/
+*.txt
+!tests/fixtures/*.txt
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+
+# Vitest cache
+.vitest/
+coverage/
+
+# Python9ja privacy: raw chats never leave the browser
+/private/

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #101827;
+  --color-orange: #F47721;
+  --color-paper: #F3F0E8;
+  --color-green: #9DBB70;
+  --color-slate: #293548;
+  --color-lime: #D7FF3F;
+  --color-ink: #0B0B0B;
+
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-body: "Inter", sans-serif;
+}
+
+html, body {
+  background: var(--color-navy);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+}
+
+.archive-grid {
+  background-image:
+    linear-gradient(rgba(243, 240, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 240, 232, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Typography utilities (spec §14.4) */
+.display {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  text-transform: uppercase;
+  margin: 0;
+}
+.micro {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.micro-sm { font-size: 10px; }
+.micro-md { font-size: 12px; }
+
+@keyframes stamp-in { from { opacity: 0; transform: scale(1.4) rotate(-10deg); } to { opacity: 1; transform: scale(1) rotate(var(--r, -6deg)); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tile-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.stamp-in { animation: stamp-in .35s ease-out both; }
+.fade-in { animation: fade-in .4s ease-out both; }
+.tile-in { animation: tile-in .3s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in, .fade-in, .tile-in { animation: none !important; }
+}

@@ -403,10 +403,10 @@ export default function Survey2026Page() {
           </h1>
 
           <p style={{ fontSize: 20, color: "#A8BFA8", margin: "36px 0 10px", maxWidth: 560, lineHeight: 1.55 }}>
-            {META.total} responses. One community. A lot to unpack.
+            {META.total} responses. A lot to unpack.
           </p>
           <p style={{ fontSize: 14.5, color: "#6F8570", margin: "0 0 44px", maxWidth: 520, lineHeight: 1.7, fontStyle: "italic" }}>
-            This isn't a spreadsheet. It's a mirror. Some of what follows will feel like your own story.
+            Dive into the world of developers in our community
           </p>
 
           {/* stats line — small, monochrome, book-cover back matter */}
