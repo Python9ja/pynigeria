@@ -438,6 +438,9 @@ export function WrappedChapters() {
               <div className="in">{cur ? cur.html : null}</div>
             </div>
           </div>
+          <button className="nx" type="button" aria-label={i < beats.length - 1 ? 'Next' : 'Last screen'} onClick={next}>
+            →
+          </button>
 
         </div>
       </div>
