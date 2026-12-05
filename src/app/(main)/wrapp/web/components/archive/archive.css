@@ -1,0 +1,13 @@
+/* Import once in app/layout.js. Needs --font-sg and --font-plex from next/font (see README). */
+.display{font-family:var(--font-heading),sans-serif;font-weight:700;letter-spacing:-.045em;line-height:.86;text-transform:uppercase;margin:0}
+.micro{font-family:var(--font-mono),monospace;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.micro-sm{font-size:10px}
+.micro-md{font-size:12px}
+.archive-grid{background-image:linear-gradient(rgba(243,240,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(243,240,232,.05) 1px,transparent 1px);background-size:32px 32px}
+@keyframes stamp-in{from{opacity:0;transform:scale(1.4) rotate(-10deg)}to{opacity:1;transform:scale(1) rotate(var(--r,-6deg))}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes tile-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stamp-in{animation:stamp-in .35s ease-out both}
+.fade-in{animation:fade-in .4s ease-out both}
+.tile-in{animation:tile-in .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.stamp-in,.fade-in,.tile-in{animation:none}}

@@ -1,0 +1,35 @@
+{
+  "name": "python9ja-code-archive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Python9ja Code Archive — recap site and analyzer",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "date-fns": "^3.6.0",
+    "fflate": "^0.8.2",
+    "howler": "^2.2.4",
+    "idb": "^8.0.0",
+    "next": "^15.5.7",
+    "next-themes": "^0.4.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^4.1.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}

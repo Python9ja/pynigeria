@@ -1,0 +1,1976 @@
+[
+  {
+    "slug": "loulou",
+    "name": "Loulou",
+    "role": "Full stack developer",
+    "quote": "It is not easy as you think",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/Aourl24",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349078025667"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "What is Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long-term project"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "3 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, JavaScript, Django, React"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Sapà"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Setting Goals and deadlines"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Debugging"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Sublime text"
+      }
+    ]
+  },
+  {
+    "slug": "joseph-ajayi-folayan",
+    "name": "Joseph Ajayi",
+    "role": "Intermediate Golang developer",
+    "quote": "Road maps and open source. Also learn how to make people like you.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/Joey1123455",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348118997115"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "I am a creature of the dark"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Apart from my job, I contribute to…"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "2 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Go, sqlc, postgresql, redis, gin-gonic"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Ohmo poverty and bragging rights"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Movies playing in the background and music"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The continuous loop of self doubt and confidence hit anytime I create a new feature and it slaps me in the face repeatedly just b4 that Eureka moment."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Go Lang, light, type safe fast and concurrency is a breeze"
+      }
+    ]
+  },
+  {
+    "slug": "daniel-ude",
+    "name": "Daniel Ude",
+    "role": "Backend Developer",
+    "quote": "Love for technology.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "dannyude / https://github.com/dannyude",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2347036630405"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "long term"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "2.5 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Flask, Sql."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vsc code and powershell"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Start already."
+      }
+    ]
+  },
+  {
+    "slug": "bolaji",
+    "name": "Bolaji",
+    "role": "Software Engineer",
+    "quote": "Never sell yourself short, even among other devs",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/Ace7codes",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349019007749"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux, but i use Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term projects...."
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "13 months"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, Golang, JavaScript"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Building things i can brag about, solving problems that no rando off the street can."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "My burning desire to succeed"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Giving \"life\" to something lifeless.... it's truly something to be proud of."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "IDE - VSCode"
+      }
+    ]
+  },
+  {
+    "slug": "miracle-apata",
+    "name": "Miracle Apata",
+    "role": "Lead Backend Developer",
+    "quote": "The journey is long and tough, but be steady and stable in learning.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/prmpsmart",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348168524477"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "5 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python / FastAPI, NodeJS / Express"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "I want to be able to create my own games."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "The vision to work on projects that solves people's problem."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Helping my teammates in the delivery of their tasks when they get stuck."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Visual Studio Code"
+      }
+    ]
+  },
+  {
+    "slug": "praise-jah-olotu",
+    "name": "Praise Jah",
+    "role": "Software Maintainer @pjtech",
+    "quote": "1. Be ready to work hard 2. Stay focused 3. Learn to read docs, use google and Gen AI tools.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/praiseolotu",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2347083023292"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Currently maintaining a startup called…"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Started professionally year 2021. So 3+ years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Full - Stack"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Making a positive difference and money."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Hydration, music and quality sleep"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The fact that you can bring ideas into life that can positively impact lives, ecosystems and processes."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vscode"
+      }
+    ]
+  },
+  {
+    "slug": "elon-kipng-etich",
+    "name": "Elon Kipng'etich",
+    "role": "Software Developer",
+    "quote": "Consistency is the key also have positive attitude towards it.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/elonmasai7",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+254741126228"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "2 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Kotlin, python, Rust, Java"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Working as a team lets you learn new things and share your knowledge."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Consistency"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Solving problems"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Android studio"
+      }
+    ]
+  },
+  {
+    "slug": "peace-oloruntoba",
+    "name": "Peace Oloruntoba",
+    "role": "Full-stack Developer",
+    "quote": "Be flexible, and try to be consistent",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/PeaceOloruntoba",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348166846226"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "I have 2 PC and one for each"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "I'm down for both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "3yrs"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, JavaScript, C#, PHP"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Money made me start, now passion"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Passion"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The eureka moment when the code works"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VSCode and JetBrains product"
+      }
+    ]
+  },
+  {
+    "slug": "yusuf-abduqudus",
+    "name": "Yusuf Abduqudus",
+    "role": "Undefine",
+    "quote": "Bringing ideas to reality",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/Alqudusy",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349045892076"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "1year"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "React Django stack"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "When there's still bugs"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Syntax error"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vscode"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Stay focused"
+      }
+    ]
+  },
+  {
+    "slug": "akanmu-akinkunmi-joseph",
+    "name": "Akanmu Akinkunmi",
+    "role": "Software Engineer",
+    "quote": "Solving Problem",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/petrjoe",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348133643937"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Both"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long Term Projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "5yrd"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python(Django)"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Networking"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Solving bugs"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Cursor et VsCode"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Start Simple"
+      }
+    ]
+  },
+  {
+    "slug": "yusuf-saubana-mayowa",
+    "name": "Yusuf Saubana",
+    "role": "Fullstack Mobile App Developer",
+    "quote": "Problem solving and money, I don’t want to be hungry",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/Crane04",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349114081137"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "I’ve always used Windows, Linux though😅"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long Term"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "2.5 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "MERN, React Native, Django/DRF"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Clients Pressure"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The problem solving, brainstorming with myself while walking and those “semi-colons” mistakes."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VSCode"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Don’t be in a tutorial hell!"
+      }
+    ]
+  },
+  {
+    "slug": "charles",
+    "name": "Charles",
+    "role": "IT Support",
+    "quote": "3 keys to success: (1) Never stop learning. (2) Ask questions, humility fuels growth. (3) Leverage AI to the fullest.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "Portfolio",
+        "value": "charles-personal-site.vercel.app",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349032377692"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux (Ubuntu to be specific)"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "2 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python & Linux"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "The urge to leave the trenches and make a name for myself and loved ones."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Music, food and the will to leave the trenches"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Nothing"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VS Code/Jupyter Notebook"
+      }
+    ]
+  },
+  {
+    "slug": "ene-une-reuben-ochedi",
+    "name": "Ene-une Reuben",
+    "role": "IT Analyst",
+    "quote": "Stay focused and consistent, one tool at a time, one resource at a time (don't hoard learning resources).",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/RubyCodes14",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348136020460"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Short term"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Not coding currently. But I started in 2018"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Services"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Success and results."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Not currently focused. But passion and goal should drive your focus."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Syntax construction and debugging"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "IDLE"
+      }
+    ]
+  },
+  {
+    "slug": "west",
+    "name": "West",
+    "role": "Junior python developer",
+    "quote": "Build lot of project and always read the docs",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/west-github",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349048625571"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows idc"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "3"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Rust, Python, Javascript"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "The fun of it"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Goals"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The magic"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Cargo"
+      }
+    ]
+  },
+  {
+    "slug": "efosa",
+    "name": "Efosa",
+    "role": "Flutter developer",
+    "quote": "Just code and network",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "GitHub.com/eoeefosa",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348147443220"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Mac"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "5 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Flutter dart"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Problem solving"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Bugs"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vscode"
+      }
+    ]
+  },
+  {
+    "slug": "adeola-quadri",
+    "name": "Adeola Quadri",
+    "role": "Web developer",
+    "quote": "Learning never ends. Be dedicated and willing to know more.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/OfficialPhoenix",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348157486374"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Short term projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "4 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "HTML,CSS, JavaScript, React, Nodejs, Express, MySQL and Git"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "My passion for tech"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Consistency"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Problem solving"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vscode"
+      }
+    ]
+  },
+  {
+    "slug": "abraham-olagunju",
+    "name": "Abraham Olagunju",
+    "role": "Backend Software Developer",
+    "quote": "Keep your focus; tutorial hell is real - always read the docs.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/OluwaninsolaAO",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2347063491476"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux 🐧"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode 🌚 Obviously"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Short Term Projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "5 years"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python/Node.js"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "The world of computers being efficient than what human are capable of."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "The thought of mastering the stack"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Automation"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VSCode"
+      }
+    ]
+  },
+  {
+    "slug": "ezinne-okechukwu",
+    "name": "Ezinne Okechukwu",
+    "role": "Data Scientist",
+    "quote": "I keep my end goal in mind to guide my daily priorities and also minimize multi-tasking to reduce distractions.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/zinnydigits",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348138608280"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows please"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode, always and forever!"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Short Term Projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started in 2019, but my active coding duration is about 2yrs."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, SQL, R and Power BI"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "The high earning potential in tech."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The challenge of figuring things out myself and solving problems. Each solution brings a sense of satisfaction and enhances my skills, making the process both rewarding and engaging."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Jupyter Notebook"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Stay disciplined in your learning and connect with an active community. Showcase your projects publicly to refine your skills and build a professional network."
+      }
+    ]
+  },
+  {
+    "slug": "ogie-omorose",
+    "name": "Ogie Omorose",
+    "role": "Research Associate (Quantitative Developer)",
+    "quote": "I think you should learn to spot problems and try to build solutions for them. No matter how shitty they are.",
+    "photo": "/devs/ogie-omorose.jpg",
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/NewGenesis04",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349152307875"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term for sure"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Frank Felix explained machine learning with puff puff."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "People do want to help you. You just have to show you care enough."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Be far away from the struggles of Nigeria as a global talent."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "I am somewhat of a god. I say \"Let there be light\" and light shines forth."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vscode"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "JavaScript"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "I love em all"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "The likely possibility of that grand payout in the future."
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "My first time as an intern in a prod codebase I wrote env variables into the code. They weren't privileged variables but it was still bad code practice."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I play basketball and write on Substack."
+      }
+    ]
+  },
+  {
+    "slug": "joseph-folayan",
+    "name": "Joseph Folayan",
+    "role": "Backend Engineer",
+    "quote": "Don't feel bad because you feel dump thats a sign you are pushing yourself past your limit.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348118997115"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "I wanna get into defence tech, so long…"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I was inspired by YouTube videos with this title \"Make $100000 in tech after 3 weeks of java script\" but along the line i kinda got really good at seeing colours and hitting my head on my desk."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Go lang generally"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "The more i feel dumb, take a break and find a solution the smarter i get."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Hmm, I don't know for now. I already work in a company where i help Nigerians better themselves."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The planning. I like making plans but hate executing"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Vs code"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "JavaScript"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "I use them all for different cases"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Debt"
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "Hmm e choke"
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I drink a lot, like i be tank"
+      }
+    ]
+  },
+  {
+    "slug": "ojogu",
+    "name": "OJOGU",
+    "role": "Software Engineer",
+    "quote": "Ignore the noise, learn with AI, let it not replace your thinking capability.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "Portfolio",
+        "value": "ojogu.com",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349065011334"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Lack of purpose"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python/Golang, LGTM, SQL and NO SQL databases, redis, rabbitmq etc."
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Give up before it's too late."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Be cracked engineer"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Nothing tbh"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Opencode and zed"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "JavaScript."
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Mom"
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "Haven't written code by hand in over a year."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I love playing the drums."
+      }
+    ]
+  },
+  {
+    "slug": "johnpaul-chigozie-gabriel",
+    "name": "Johnpaul Chigozie",
+    "role": "Full Stack Developer",
+    "quote": "Never skip the fundamentals. Master them before moving to advanced concepts, otherwise you’ll struggle unnecessarily.",
+    "photo": "/devs/johnpaul-chigozie-gabriel.jpg",
+    "side": [
+      {
+        "icon": "link",
+        "label": "Portfolio",
+        "value": "johnpaulgabriel.com",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348109137270"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "It depends — I love both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started out of curiosity and a desire to see how I could solve problems with technology. That curiosity eventually led me into programming."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, Django, DRF, JavaScript, ReactJS"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "I wish I knew earlier that I didn’t need to understand everything before I started building. Learning by building and making mistakes is one of the best ways to improve."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "To become better and keep improving as a developer, solve more real-world problems to make life easier, and help others grow in tech."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The ability to turn ideas and imagination into reality through lines of code."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VS Code"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "QBASIC"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Curiosity and passion."
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "Sometimes, we don’t even know what we’re doing, yet the code runs."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I’m actually good at teaching."
+      }
+    ]
+  },
+  {
+    "slug": "oladiti-kunle",
+    "name": "Oladiti Kunle",
+    "role": "Software Developer",
+    "quote": "I wish I knew that consistency matters more than talent in some areas in life, Coding a little every day beats trying to learn everything in one week.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "LinkedIn",
+        "value": "linkedin.com/in/oladiti-kunle-6b9969388",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2347057779214"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term Project"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started with a background in Automobile Electrical Engineering and earned a certification in that field. Later, I pursued Computer Science in school, which sparked my interest in software development."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "My tech stack is full stack. On the front end I use HTML, CSS/ Tailwindcss, JavaScript/ React. And on the backend I’m learning Node.Js/Express."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "To Build My Own income, Create Impactful software for my country and globally, and work independently as a developer."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "I enjoy how programming constantly challenges me to learn. Every bug teaches me something new."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VS-Code."
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Consistency, Commitment, and Develop Your interest without Confusion to become Habits, Cause Continuously Built Habitation. Addition, Your Best Chapter is Still Being Written, So Keep Showing Up."
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "JavaScript, Because it runs the whole web but also breaks in different ways at once."
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Silence"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "My Mentor keeps me motivated. Having someone to guide me, give feedback, and push me to improve makes me stay constant and grow faster."
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "I used to copy code from tutorials without understanding it, then wondered why it broke when I changed one thing. Though it’s funny."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "People might be surprised to know I have a background in multiple technical fields. I’m certified in Automobile Electrical Engineering, and I also have skills in Computer Hardware, Software Engineering, Mobile Phone Repairs…"
+      }
+    ]
+  },
+  {
+    "slug": "idowu-praise",
+    "name": "Idowu Praise",
+    "role": "Applied AI Engineer",
+    "quote": "There's something satisfying about going from an idea in your head to something that actually works.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/praise002",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2349056816814"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started coding in 2019, using just my phone. I was becoming interested in computers when I saw a flyer advertising a web development program. I told my dad about it, but getting access to a computer was difficult."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, Django, FastAPI, PostgreSQL, Redis, Docker, LangChain, LangGraph, LLM APIs, RAG, n8n, and other tools I need to build and ship production AI…"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "That becoming good at coding takes time. Getting your first job takes time too. You need consistent practice, patience, and a willingness to keep learning."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "I'm honestly still figuring this out. I know I want to become a really good engineer, build things that solve real problems, and keep exploring AI. Beyond that, I'm still discovering what direction I want my career to take."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VS Code"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Having no money while trying to break into tech can become frustrating because landing your first job often takes time. Above all, make sure you actually love what you're learning. Starting is exciting, but it gets harder."
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "C. That language stressed me during CS50. I eventually didn't even finish the course."
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Silence"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "My \"why.\" I think about what I could lose if I stop and where I want to end up. I try not to focus too much on how difficult the process is."
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "I suck at writing code. Sometimes AI makes me feel even worse about it because it's been a while since I wrote a significant amount of code completely from scratch."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I love to explore language, people and culture."
+      }
+    ]
+  },
+  {
+    "slug": "olorunfemi-daniel-temitope",
+    "name": "Olorunfemi Daniel",
+    "role": "Software Developer",
+    "quote": "Stay curious, build consistently, and don’t be afraid to make mistakes. Focus on real projects and keep learning.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "Portfolio",
+        "value": "dev-astro.onrender.com",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348188575477"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long-term projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started programming out of curiosity, learning how websites and applications work. I began with small projects and kept building and learning from there."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "JavaScript, React, Next.js, Python, Django, Node.js, PostgreSQL, MongoDB, Git, and Web3/Blockchain technologies."
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "I wish I knew that I didn’t need to understand everything before starting. Building real projects and learning along the way is what actually makes you better."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "I want to become a highly skilled developer, build products that solve real problems, work with great people, and eventually lead and mentor others in tech."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "I enjoy solving problems and turning ideas into real, working products."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Visual Studio Code (VS Code)"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "None. Every language has its purpose and use case."
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team ChatGPT"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Building useful things, solving problems, and seeing my skills improve."
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "Definitely I’ve written code that worked perfectly… until I looked at it again the next day."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I’m really into gaming and exploring space, science, and other random tech stuff."
+      }
+    ]
+  },
+  {
+    "slug": "leehah-baby",
+    "name": "Leehah Baby",
+    "role": "AI Engineer - Agentic Systems",
+    "quote": "Just give it your all, put your head down, last last you will be fine. But, don’t forget the power of having your community.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+447350156477"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Linux"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Both"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I got started as a Data Scientist in 2022, then Python Backend Developer (Django) 2023, I joined the group during this period. I am now pivoting into AI Engineering."
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Azure Technologies, Microsoft Foundry, Copilot Studio, FastAPI, Docker, Langchain, Llama, MCP, and among others."
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Nothing really, just keep learning and upskilling"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "To be good at what I do and be one of the best in my field. Of course, make lots of money."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Almost everything, from Ideation and execution"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "I don’t have any favorites just based on my mood and what I am feeling at the moment."
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "All abeg"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team ChatGPT"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "The kind of life I want"
+      },
+      {
+        "q": "Any terrible code confession?",
+        "a": "I need to get better at commenting my codes"
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I am very good at crocheting, I have many amazing pieces that I made myself."
+      }
+    ]
+  },
+  {
+    "slug": "agofure-daniel",
+    "name": "Agofure Daniel",
+    "role": "Agentic AI Engineer",
+    "quote": "Just focus on learning programming fundamentals and system design logic, and ignore people saying AI will replace all developers.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/omovigho",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348134263852"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term projects"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "I started by watching programming tutorial"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "AI Engineering & Backend Development"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "Getting connected with an experienced developer to guide me."
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "A top contribution to the software industry and a technical founder."
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "The joy of learning new things, coding, debugging, and working with other developers."
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VSCode"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Silence"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Getting to know that there is a lot for me to learn with limited time and become better version of myself each day that passes by."
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "I read a lot of business books and love watching international news."
+      }
+    ]
+  },
+  {
+    "slug": "chidebele-dunamis",
+    "name": "Chidebele Dunamis",
+    "role": "Backend Engineer",
+    "quote": "Spend less time with videos, PDF and tutorial and get hands dirty.",
+    "photo": null,
+    "side": [
+      {
+        "icon": "link",
+        "label": "GitHub",
+        "value": "github.com/techwithdunamix",
+        "link": true
+      },
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348156984897"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "MacOS"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Long term"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Thanks to dad"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "Python, Rust,JS/TS, go"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Biggest open source develeoper in nigeria"
+      },
+      {
+        "q": "What do you enjoy most about programming?",
+        "a": "Building python open source"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "VS code"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "Start easy"
+      },
+      {
+        "q": "What programming language would you delete from existence?",
+        "a": "Java, Swift"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team Claude"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Just the passion"
+      }
+    ]
+  },
+  {
+    "slug": "adedoja-john",
+    "name": "Adedoja John",
+    "role": "Beginner",
+    "quote": "How the letter on the background sgows",
+    "photo": null,
+    "side": [
+      {
+        "icon": "phone",
+        "label": "WhatsApp Number",
+        "value": "+2348053210326"
+      },
+      {
+        "icon": "laptop",
+        "label": "Preferred OS",
+        "value": "Windows"
+      },
+      {
+        "icon": "moon",
+        "label": "Theme",
+        "value": "Dark Mode"
+      },
+      {
+        "icon": "box",
+        "label": "Project Focus",
+        "value": "Short term project"
+      }
+    ],
+    "qa": [
+      {
+        "q": "How did you get started with programming?",
+        "a": "Online class"
+      },
+      {
+        "q": "What is your tech stack?",
+        "a": "001"
+      },
+      {
+        "q": "What is one thing you wish you knew when you first started coding?",
+        "a": "To code and creat a game"
+      },
+      {
+        "q": "What are you hoping to achieve in your career as a developer?",
+        "a": "Being the best developer"
+      },
+      {
+        "q": "What is your favourite tool or software for coding?",
+        "a": "Code editor"
+      },
+      {
+        "q": "What advice would you give to someone just starting their journey in tech?",
+        "a": "To always be diligent in it"
+      },
+      {
+        "q": "The AI wars: Which team are you on?",
+        "a": "Team ChatGPT"
+      },
+      {
+        "q": "What's your coding soundtrack?",
+        "a": "Music"
+      },
+      {
+        "q": "What keeps you motivated?",
+        "a": "Coding"
+      },
+      {
+        "q": "Outside of coding, what would surprise people about you?",
+        "a": "Creating diy material"
+      }
+    ]
+  }
+]

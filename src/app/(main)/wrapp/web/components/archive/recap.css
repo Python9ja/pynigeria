@@ -1,0 +1,9 @@
+/* Import once in app/layout.js. Font comes from next/font Inter (variable --font-inter), see README. */
+.display{font-weight:800;letter-spacing:-.055em;line-height:.88}
+@keyframes tag-in{from{opacity:0;transform:scale(1.25) rotate(calc(var(--r,-4deg) * 2))}to{opacity:1;transform:scale(1) rotate(var(--r,-4deg))}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes tile-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tag-in{animation:tag-in .35s ease-out both}
+.fade-in{animation:fade-in .4s ease-out both}
+.tile-in{animation:tile-in .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.tag-in,.fade-in,.tile-in{animation:none}}
