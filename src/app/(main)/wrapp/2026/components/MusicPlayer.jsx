@@ -44,7 +44,7 @@ export default function MusicPlayer({ chapter = 0 }) {
   React.useEffect(() => {
     const a = new Audio();
     a.loop = true;
-    a.preload = 'none';
+    a.preload = 'auto';
     audioRef.current = a;
     return () => {
       a.pause();
@@ -52,33 +52,53 @@ export default function MusicPlayer({ chapter = 0 }) {
     };
   }, []);
 
-  // autoplay attempt — browsers block sound autoplay, so fall back to
-  // starting on the first interaction anywhere on the page.
+  // Autoplay: browsers block UNMUTED autoplay, so we:
+  //  1) try normal (audible) autoplay first
+  //  2) if blocked, start playback immediately MUTED (allowed by policy),
+  //     then unmute on the first tap/keypress anywhere on the page —
+  //     so music is already rolling the moment you arrive.
   React.useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    const tryPlay = () => {
+
+    const start = () => {
       if (!a.src) a.src = trackFor(chapterRef.current).src;
+      a.muted = false;
       a.play()
         .then(() => {
           playingRef.current = true;
           setPlaying(true);
         })
-        .catch(() => {});
+        .catch(() => {
+          // muted autoplay fallback
+          a.muted = true;
+          a.play()
+            .then(() => {
+              playingRef.current = true;
+              setPlaying(true);
+            })
+            .catch(() => {});
+        });
     };
-    tryPlay();
-    const onFirst = () => {
-      tryPlay();
+
+    start();
+
+    const unmute = () => {
+      const el = audioRef.current;
+      if (el && el.muted) {
+        el.muted = false;
+        el.play().catch(() => {});
+      }
       cleanup();
     };
     const cleanup = () => {
-      window.removeEventListener('pointerdown', onFirst);
-      window.removeEventListener('keydown', onFirst);
-      window.removeEventListener('touchstart', onFirst);
+      window.removeEventListener('pointerdown', unmute);
+      window.removeEventListener('keydown', unmute);
+      window.removeEventListener('touchstart', unmute);
     };
-    window.addEventListener('pointerdown', onFirst);
-    window.addEventListener('keydown', onFirst);
-    window.addEventListener('touchstart', onFirst);
+    window.addEventListener('pointerdown', unmute);
+    window.addEventListener('keydown', unmute);
+    window.addEventListener('touchstart', unmute);
     return cleanup;
   }, []);
 
@@ -103,6 +123,7 @@ export default function MusicPlayer({ chapter = 0 }) {
       setPlaying(false);
     } else {
       if (!a.src) a.src = trackFor(chapterRef.current).src;
+      a.muted = false;
       a.play()
         .then(() => {
           playingRef.current = true;
