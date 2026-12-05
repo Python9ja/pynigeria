@@ -247,6 +247,67 @@ function buildBeats(p, community, cb) {
     </>
   ));
 
+  // Top discussed topic
+  add(2, 'aura2', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>You kept coming back to one thing.</p>
+      <p className="big r" style={{ fontSize: p.topTopic.length > 10 ? '76px' : '110px', '--d': '.25s' }}>{p.topTopic}</p>
+      <p className="ln r" style={{ fontSize: '30px', '--d': '.4s' }}>your most discussed topic of 2026.</p>
+      <p className="sf r" style={{ '--d': '.6s' }}>It shows exactly where your curiosity lives.</p>
+    </>
+  ));
+
+  // Discussion style
+  add(2, 'green', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>How you show up in the group.</p>
+      <p className="ln r" style={{ fontSize: '30px', '--d': '.25s' }}>Your discussion style</p>
+      <p className="big r" style={{ fontSize: '62px', '--d': '.4s' }}>{p.discussionStyle}</p>
+      <p className="sf r" style={{ '--d': '.6s' }}>That&rsquo;s the energy you brought to every thread.</p>
+    </>
+  ));
+
+  // Helpfulness record
+  add(2, 'aura', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>You gave back, too.</p>
+      <p className="big r lime" style={{ fontSize: fmt(p.helpfulness).length >= 4 ? 150 : 170, '--d': '.25s' }}>
+        <Counter value={p.helpfulness} />
+      </p>
+      <p className="ln r" style={{ fontSize: '30px', '--d': '.4s' }}>identifiable helpful answers.</p>
+      <p className="sf r" style={{ '--d': '.6s' }}>People learned from you &mdash; that&rsquo;s the real flex.</p>
+    </>
+  ));
+
+  // Technical curiosity
+  add(2, 'night', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>You explored wide.</p>
+      <p className="big r lime" style={{ fontSize: fmt(p.curiosity).length >= 4 ? 150 : 170, '--d': '.25s' }}>
+        <Counter value={p.curiosity} />
+      </p>
+      <p className="ln r" style={{ fontSize: '30px', '--d': '.4s' }}>distinct technical topics discussed.</p>
+      <p className="sf r" style={{ '--d': '.6s' }}>Curiosity that never quit.</p>
+    </>
+  ));
+
+  // Community circle
+  add(2, 'mist', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>No one builds alone.</p>
+      <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Your community circle</h2>
+      <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.3s' }}>The people you vibed with most.</p>
+      {p.circle.map((name, k) => (
+        <div key={k} className="row r" style={{ '--d': `${0.4 + k * 0.12}s` }}>
+          <span className="n">{k + 1}</span>
+          <span className="t">{name}</span>
+          <span className="v">&#9829;</span>
+        </div>
+      ))}
+      <p className="sf r" style={{ '--d': '.8s' }}>Good chats happen with good people.</p>
+    </>
+  ));
+
   // ---- Chapter 3: Your timeline ----
   if (p.tl.length) {
     intro(3, 'white', 'Your timeline', 'The dates that marked your year.');
@@ -261,6 +322,78 @@ function buildBeats(p, community, cb) {
             </div>
           ))}
         </div>
+      </>
+    ));
+  }
+
+  // First & last message
+  add(3, 'aura', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>Where it all began.</p>
+      <div className="row r" style={{ '--d': '.25s' }}>
+        <span className="n">1</span>
+        <span className="t">{p.firstMessage}</span>
+        <span className="v">&#10024;</span>
+      </div>
+      <p className="k r" style={{ '--d': '.45s', marginTop: 20 }}>And how it ended.</p>
+      <div className="row r" style={{ '--d': '.6s' }}>
+        <span className="n">2</span>
+        <span className="t">{p.lastMessage}</span>
+        <span className="v">&#127881;</span>
+      </div>
+    </>
+  ));
+
+  // Year at a glance (month, day, hour, streak)
+  add(3, 'night', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>Your year at a glance.</p>
+      <div className="tiles">
+        <div className="tile r p" style={{ '--d': '.2s' }}><b>Active month</b><span>{MF[pk]}</span></div>
+        <div className="tile r" style={{ '--d': '.26s' }}><b>Busiest day</b><span>{p.wd || '\u2013'}</span></div>
+        <div className="tile r" style={{ '--d': '.32s' }}><b>Peak hour</b><span>{p.hour !== null ? hr(p.hour) : '\u2013'}</span></div>
+        <div className="tile r p" style={{ '--d': '.38s' }}><b>Longest streak</b><span>{p.streak ? `${p.streak}d` : '\u2013'}</span></div>
+      </div>
+      <p className="sf r" style={{ '--d': '.5s' }}>The rhythm of your 2026.</p>
+    </>
+  ));
+
+  // Comeback moment
+  if (p.comeback) {
+    add(3, 'mist', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>A comeback worth noting.</p>
+        <p className="ln r" style={{ fontSize: '34px', '--d': '.3s' }}>{p.comeback}</p>
+        <p className="sf r" style={{ '--d': '.55s' }}>The community noticed. Welcome back.</p>
+      </>
+    ));
+  }
+
+  // Biggest discussion
+  add(3, 'aura2', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>Your biggest moment in the group.</p>
+      <p className="ln r" style={{ fontSize: '36px', '--d': '.3s' }}>{p.biggestDiscussion}</p>
+      <p className="sf r" style={{ '--d': '.55s' }}>You carried that thread.</p>
+    </>
+  ));
+
+  // Most shared resource
+  add(3, 'green', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>You dropped knowledge.</p>
+      <p className="ln r" style={{ fontSize: '34px', '--d': '.3s' }}>Most shared: {p.mostSharedResource}</p>
+      <p className="sf r" style={{ '--d': '.55s' }}>Sharing is the community&rsquo;s superpower.</p>
+    </>
+  ));
+
+  // Project milestone
+  if (p.projectMilestone) {
+    add(3, 'aura', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Something to be proud of.</p>
+        <p className="ln r" style={{ fontSize: '36px', '--d': '.3s' }}>{p.projectMilestone}</p>
+        <p className="sf r" style={{ '--d': '.55s' }}>That&rsquo;s 2026 energy. &#128640;</p>
       </>
     ));
   }
@@ -295,6 +428,15 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ fontSize: '15px', marginTop: '16px', '--d': '.6s' }}>
         Just the basics. In the live app you can download this 9:16 card or share it to WhatsApp Status.
       </p>
+    </>
+  ));
+
+  // One-line summary
+  add(4, 'aura2', (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>In one breath.</p>
+      <p className="ln r" style={{ fontSize: '36px', '--d': '.3s' }}>{p.summary}</p>
+      <p className="sf r" style={{ '--d': '.55s' }}>The {p.id} of Python 9ja &mdash; 2026, wrapped.</p>
     </>
   ));
 
