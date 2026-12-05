@@ -430,7 +430,7 @@ export function WrappedChapters() {
           <button className="demo" type="button" onClick={swap}>
             Demo · {currentMember.name} ⇄
           </button>
-          <MusicPlayer />
+          <MusicPlayer chapter={chapterIdx} />
           <div className="zl" aria-hidden="true" onClick={prev} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="body" ref={bodyRef} aria-live="polite">
@@ -438,9 +438,7 @@ export function WrappedChapters() {
               <div className="in">{cur ? cur.html : null}</div>
             </div>
           </div>
-          <button className="nx" type="button" aria-label={i < beats.length - 1 ? 'Next' : 'Last screen'} onClick={next}>
-            →
-          </button>
+
         </div>
       </div>
     </div>

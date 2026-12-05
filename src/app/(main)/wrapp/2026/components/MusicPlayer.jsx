@@ -2,11 +2,14 @@
 
 import React from 'react';
 
-// Tracks hosted in /public/audio — swap files or add more here later.
+// One track per chapter (index = chapter 0..4).
+// Swap files or add your own later — keep the array order.
 const TRACKS = [
-  { src: '/audio/track-1-phonk-trap.mp3', label: 'Phonk Trap' },
-  { src: '/audio/track-2-drift-mode.mp3', label: 'Drift Mode' },
-  { src: '/audio/track-3-limbo-city.mp3', label: 'Limbo City' },
+  { src: '/audio/track-1-phonk-trap.mp3',    label: 'Phonk Trap' },
+  { src: '/audio/track-2-drift-mode.mp3',    label: 'Drift Mode' },
+  { src: '/audio/track-3-limbo-city.mp3',    label: 'Limbo City' },
+  { src: '/audio/track-4-cell3xo-phonk.mp3', label: 'Cell3Xo Phonk' },
+  { src: '/audio/track-5-drive-phonk.mp3',   label: 'Drive Phonk' },
 ];
 
 const pill = {
@@ -22,56 +25,89 @@ const pill = {
   gap: 6,
 };
 
-export default function MusicPlayer() {
-  const [idx, setIdx] = React.useState(0);
+export default function MusicPlayer({ chapter = 0 }) {
   const [playing, setPlaying] = React.useState(false);
   const audioRef = React.useRef(null);
+  const playingRef = React.useRef(false);
+  const chapterRef = React.useRef(chapter);
+  chapterRef.current = chapter;
+
+  const trackFor = (ch) => TRACKS[Math.min(Math.max(ch, 0), TRACKS.length - 1)];
 
   // create the audio element once (client only)
   React.useEffect(() => {
-    const a = new Audio(TRACKS[0].src);
+    const a = new Audio();
+    a.loop = true; // chapter song loops until you move to the next chapter
     a.preload = 'none';
     audioRef.current = a;
-    const onEnded = () => next();
-    a.addEventListener('ended', onEnded);
     return () => {
       a.pause();
-      a.removeEventListener('ended', onEnded);
       audioRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const playTrack = (i) => {
+  // autoplay attempt — browsers block sound autoplay, so fall back to
+  // starting on the first interaction anywhere on the page.
+  React.useEffect(() => {
     const a = audioRef.current;
     if (!a) return;
-    if (a.src !== new URL(TRACKS[i].src, window.location.href).href) {
-      a.src = TRACKS[i].src;
-    }
+
+    const tryPlay = () => {
+      if (!a.src) a.src = trackFor(chapterRef.current).src;
+      a.play()
+        .then(() => {
+          playingRef.current = true;
+          setPlaying(true);
+        })
+        .catch(() => {});
+    };
+
+    tryPlay();
+
+    const onFirst = () => {
+      tryPlay();
+      cleanup();
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', onFirst);
+      window.removeEventListener('keydown', onFirst);
+      window.removeEventListener('touchstart', onFirst);
+    };
+    window.addEventListener('pointerdown', onFirst);
+    window.addEventListener('keydown', onFirst);
+    window.addEventListener('touchstart', onFirst);
+    return cleanup;
+  }, []);
+
+  // switch track whenever the chapter changes
+  React.useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    const track = trackFor(chapter);
+    a.src = track.src;
     a.currentTime = 0;
-    a.play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
-  };
+    if (playingRef.current) {
+      a.play().catch(() => {});
+    }
+  }, [chapter]);
 
   const toggle = () => {
     const a = audioRef.current;
     if (!a) return;
-    if (playing) {
+    if (playingRef.current) {
       a.pause();
+      playingRef.current = false;
       setPlaying(false);
     } else {
-      playTrack(idx);
+      if (!a.src) a.src = trackFor(chapterRef.current).src;
+      a.play()
+        .then(() => {
+          playingRef.current = true;
+          setPlaying(true);
+        })
+        .catch(() => {});
     }
   };
-
-  const next = React.useCallback(() => {
-    setIdx((prev) => {
-      const n = (prev + 1) % TRACKS.length;
-      playTrack(n);
-      return n;
-    });
-  }, []);
 
   return (
     <div
@@ -80,22 +116,11 @@ export default function MusicPlayer() {
         right: 28,
         top: 'calc(22px + env(safe-area-inset-top) + 44px)',
         zIndex: 6,
-        display: 'flex',
-        gap: 8,
-        alignItems: 'center',
       }}
     >
-      <button
-        type="button"
-        style={pill}
-        onClick={toggle}
-        aria-label={playing ? 'Pause music' : 'Play music'}
-      >
+      <button type="button" style={pill} onClick={toggle} aria-label={playing ? 'Pause music' : 'Play music'}>
         <span style={{ fontSize: 12 }}>{playing ? '⏸' : '▶'}</span>
-        ♫ {TRACKS[idx].label}
-      </button>
-      <button type="button" style={pill} onClick={next} aria-label="Next track">
-        ⏭
+        ♫ {trackFor(chapter).label}
       </button>
     </div>
   );
