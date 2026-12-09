@@ -41,6 +41,12 @@ next-env.d.ts
 /src/photos/
 /src/public/
 /public/devs/
+*whatsapp*.txt
+*whatsaapp*.txt
+/public/wrap.json
+userStat*.json
+members.json
+/wrapp-web/data/recaps.json
 
 # nested node_modules (symlink inside wrapp/web)
 node_modules
