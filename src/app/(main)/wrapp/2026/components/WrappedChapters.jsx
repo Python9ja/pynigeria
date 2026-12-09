@@ -4,9 +4,11 @@ import React from 'react';
 import { useWrapped } from '../../../../../context/WrappedContext';
 import '../wrapped.css';
 import MusicPlayer from './MusicPlayer';
+import { useRouter } from 'next/navigation';
 
 // ---------- helpers ----------
 const fmt = (n) => n.toLocaleString('en');
+const cfmt = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : `${n}`);
 const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MF = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const hr = (h) => (h === 0 ? 12 : h > 12 ? h - 12 : h) + (h < 12 ? 'am' : 'pm');
@@ -32,6 +34,19 @@ function buildBeats(p, community, cb) {
   const mx = Math.max(...p.monthly);
   const pk = mx > 0 ? p.monthly.indexOf(mx) : -1;
 
+  // Not in the 2026 data: a friendly heads-up, then community-only story
+  if (p.notFound) {
+    add(0, 'night', (
+      <>
+        <span className="pill r lime" style={{ '--d': '0s' }}>Quick heads&#8209;up</span>
+        <p className="ln r" style={{ fontSize: '34px', '--d': '.3s' }}>We couldn&rsquo;t find your number in the 2026 chats.</p>
+        <p className="sf r" style={{ '--d': '.55s' }}>No personal stats this time &mdash; but the community story below is very much yours too.</p>
+        {p.summary && <p className="sf r" style={{ '--d': '.8s' }}>{p.summary}</p>}
+        {p.reasons && p.reasons.length > 0 && (<p className="sf r" style={{ '--d': '1s' }}>{p.reasons.join(' · ')}</p>)}
+      </>
+    ));
+  }
+
   // ---- Chapter 0: The community ----
   add(0, 'white', (
     <div className="rel">
@@ -53,7 +68,7 @@ function buildBeats(p, community, cb) {
       </p>
       <p className="ln r" style={{ fontSize: '32px', '--d': '.3s' }}>messages in the group in 2026.</p>
       <p className="sf r" style={{ '--d': '.4s' }}>
-        {fmt(community.members)} members spoke up, and {fmt(community.media)} files were shared.
+        {fmt(community.members)} members spoke up, and {fmt(community.media)} files were shared{community.activeDays ? ` across ${fmt(community.activeDays)} active days` : ''}.
       </p>
     </>
   ));
@@ -63,21 +78,24 @@ function buildBeats(p, community, cb) {
       <p className="k r" style={{ '--d': '.1s' }}>Then came the loudest day.</p>
       <p className="big r lime" style={{ fontSize: '84px', '--d': '.2s' }}>{community.day}</p>
       <p className="ln r" style={{ fontSize: '30px', '--d': '.3s' }}>{fmt(community.dayN)} messages in a single day.</p>
-      <p className="sf r" style={{ '--d': '.4s' }}>The busiest month overall was {community.month}.</p>
+      <p className="sf r" style={{ '--d': '.4s' }}>The busiest month overall was {community.month}.{community.peakHourLabel ? ` The group peaks at ${community.peakHourLabel}.` : ''}</p>
     </>
   ));
 
-  add(0, 'green', (
-    <>
-      <p className="k r" style={{ '--d': '.1s' }}>What was everyone talking about?</p>
-      <p className="big r" style={{ fontSize: community.topTopic.length > 8 ? '92px' : '130px', '--d': '.3s' }}>{community.topTopic}</p>
-      <p className="ln r" style={{ fontSize: '30px', '--d': '.5s' }}>was the most talked about topic of 2026.</p>
-      <p className="sf r" style={{ '--d': '.9s' }}>
-        It came up in {fmt(community.topTopicCount)} messages. Close behind: {lst(community.topTopicMore)}.
-      </p>
-    </>
-  ));
+  if (community.topTopic) {
+    add(0, 'green', (
+        <>
+          <p className="k r" style={{ '--d': '.1s' }}>What was everyone talking about?</p>
+          <p className="big r" style={{ fontSize: community.topTopic.length > 8 ? '92px' : '130px', '--d': '.3s' }}>{community.topTopic}</p>
+          <p className="ln r" style={{ fontSize: '30px', '--d': '.5s' }}>was the most talked about topic of 2026.</p>
+          <p className="sf r" style={{ '--d': '.9s' }}>
+            It came up in {fmt(community.topTopicCount)} messages. Close behind: {lst(community.topTopicMore)}.
+          </p>
+        </>
+      ));
+  }
 
+  if (community.topMembers && community.topMembers.length) {
   const meIdx = community.topMembers.findIndex((r) => r[0] === p.name);
   add(0, 'mist', (
     <>
@@ -93,6 +111,213 @@ function buildBeats(p, community, cb) {
       {meIdx >= 0 && <p className="sf r" style={{ '--d': '.9s' }}>And you&rsquo;re #{meIdx + 1} of {fmt(community.members)} members.</p>}
     </>
   ));
+  }
+
+  // Community: the year in bars
+  if (community.monthlySeries && community.monthlySeries.length) {
+    add(0, 'night', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>The year in bars.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>When the group got loud</h2>
+        <MonthBars data={community.monthlySeries} />
+        <p className="sf r" style={{ '--d': '.5s' }}>
+          Busiest month: {community.month}{community.loudestMonthInfo ? ` — ${fmt(community.loudestMonthInfo.count)} messages` : ''}.
+          That&rsquo;s {fmt(community.msgs)} messages across 2026.
+        </p>
+      </>
+    ));
+  }
+
+  // Community: explosions (biggest days)
+  if (community.explosions && community.explosions.length) {
+    const ex = community.explosions;
+    const fmtDate = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00Z');
+      return isNaN(d) ? iso : `${d.getUTCDate()} ${MF[d.getUTCMonth()]}`;
+    };
+    add(0, 'night', (
+      <>
+        <span className="pill r" style={{ '--d': '0s', background: '#FFD60A', color: '#0A0A0A', fontWeight: 800 }}>&#128165; Biggest day of 2026</span>
+        <p className="big r" style={{ fontSize: '40px', lineHeight: '1.08', color: '#FFD60A', '--d': '.2s' }}>{ex[0].headline}</p>
+        <p className="r" style={{ fontSize: '17px', lineHeight: '1.45', fontWeight: 500, margin: '14px 0 0', '--d': '.35s' }}>{ex[0].recap}</p>
+        <div className="boom-meta r" style={{ '--d': '.5s' }}>
+          <span className="boom-count">{fmt(ex[0].count)}</span>
+          <span className="boom-when">messages · {fmtDate(ex[0].date)}</span>
+        </div>
+        {ex.slice(1).map((e, k) => (
+          <div key={k} className="row r boom-row" style={{ '--d': `${0.65 + k * 0.15}s` }}>
+            <span className="n boom-n">{k + 2}</span>
+            <span className="t">
+              <b className="boom-head">{e.headline}</b>
+              <small className="boom-date">{fmtDate(e.date)}</small>
+            </span>
+            <span className="v boom-v">{fmt(e.count)}</span>
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  // Community: first message of 2026
+  if (community.firstMessage2026) {
+    const f = community.firstMessage2026;
+    add(0, 'green', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>00:01 · 1 January</p>
+        <p className="ln r" style={{ fontSize: '34px', '--d': '.3s' }}>&ldquo;{f.text}&rdquo;</p>
+        <p className="sf r" style={{ '--d': '.55s' }}>&mdash; {f.sender}, the very first message of 2026.</p>
+      </>
+    ));
+  }
+
+  // Community: group name history
+  if (community.groupNames && community.groupNames.length > 1) {
+    add(0, 'white', (
+      <>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0' }}>Same group, new names</h2>
+        <div className="tl">
+          {community.groupNames.map((g, k) => (
+            <div key={k} className="r" style={{ '--d': `${0.2 + k * 0.15}s` }}>
+              <em>{g.date}</em>
+              <p>{g.from} &rarr; {g.to}</p>
+            </div>
+          ))}
+        </div>
+        <p className="sf r" style={{ '--d': '.7s' }}>A year of reinvention, one rename at a time.</p>
+      </>
+    ));
+  }
+
+  // Community: cultural DNA — emojis
+  if (community.cultural && community.cultural.topEmojis && community.cultural.topEmojis.length) {
+    add(0, 'mist', (
+      <>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0' }}>The group&rsquo;s favourite reactions</h2>
+        <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.1s' }}>Most-used emojis this year.</p>
+        {community.cultural.topEmojis.slice(0, 5).map((e, k) => (
+          <div key={k} className="row r" style={{ '--d': `${0.3 + k * 0.12}s` }}>
+            <span className="n">{k + 1}</span>
+            <span className="t" style={{ fontSize: '27px' }}>{e.emoji}</span>
+            <span className="v">{fmt(e.count)}</span>
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  // Community: cultural DNA — slang
+  if (community.cultural && community.cultural.topSlang && community.cultural.topSlang.length) {
+    add(0, 'aura2', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>We talk our own talk.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>The slang that ran 2026</h2>
+        {community.cultural.topSlang.slice(0, 5).map((e, k) => (
+          <div key={k} className="row r" style={{ '--d': `${0.35 + k * 0.12}s` }}>
+            <span className="n">{k + 1}</span>
+            <span className="t">&ldquo;{e.term}&rdquo;</span>
+            <span className="v">{fmt(e.count)}</span>
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  // Community: cultural DNA — domains
+  if (community.cultural && community.cultural.topDomains && community.cultural.topDomains.length) {
+    add(0, 'green', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Where the links went.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Most-shared corners of the internet</h2>
+        {community.cultural.topDomains.slice(0, 5).map((e, k) => (
+          <div key={k} className="row r" style={{ '--d': `${0.35 + k * 0.12}s` }}>
+            <span className="n">{k + 1}</span>
+            <span className="t">{e.domain}</span>
+            <span className="v">{fmt(e.count)}</span>
+          </div>
+        ))}
+        <p className="sf r" style={{ '--d': '.95s' }}>{fmt(community.links)} links shared · {fmt(community.githubLinks)} of them GitHub{community.edited ? ` · ${fmt(community.edited)} edited` : ''}.</p>
+      </>
+    ));
+  }
+
+  // Community: cultural DNA — AI models
+  if (community.cultural && community.cultural.aiModels && community.cultural.aiModels.length) {
+    add(0, 'night', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>The AI conversation.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Which AI we talked about most</h2>
+        {community.cultural.aiModels.slice(0, 5).map((e, k) => (
+          <div key={k} className="row r" style={{ '--d': `${0.35 + k * 0.12}s` }}>
+            <span className="n">{k + 1}</span>
+            <span className="t">{e.name}</span>
+            <span className="v">{fmt(e.mentions)}</span>
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  // Community: Top 10 leaderboard (with own-rank pinning)
+  if (community.top10 && community.top10.length) {
+    const showPin = p.rank && p.rank > 10;
+    add(0, 'mist', (
+      <>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0' }}>The loudest ten</h2>
+        <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.1s' }}>Ranked by messages sent.</p>
+        {community.top10.map((r, k) => (
+          <div key={k} className={`row r${r.display_name === p.name ? ' me' : ''}`} style={{ '--d': `${0.25 + k * 0.07}s` }}>
+            <span className="n">{r.rank}</span>
+            <span className="t">{r.display_name}{r.display_name === p.name ? ' · you' : ''} <span style={{ opacity: 0.65, fontWeight: 500, fontSize: '13px' }}>· {r.archetype}</span></span>
+            <span className="v">{fmt(r.messages)}</span>
+          </div>
+        ))}
+        {showPin && (
+          <div className="row r me" style={{ '--d': '1s' }}>
+            <span className="n">{p.rank}</span>
+            <span className="t">{p.name} · you</span>
+            <span className="v">{fmt(p.n)}</span>
+          </div>
+        )}
+      </>
+    ));
+  }
+
+  // Community: Hall of Fame
+  if (community.hallOfFame && community.hallOfFame.length) {
+    const medals = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'];
+    add(0, 'aura2', (
+      <>
+        <span className="pill r" style={{ '--d': '0s', background: '#FFD60A', color: '#0A0A0A', fontWeight: 800 }}>\uD83C\uDFC6 Hall of Fame</span>
+        <p className="k r" style={{ '--d': '.15s' }}>The 2026 legends.</p>
+        {community.hallOfFame.slice(0, 3).map((h, k) => (
+          <div key={k} className="hof-card r" style={{ '--d': `${0.3 + k * 0.18}s` }}>
+            <div className="hof-award">{medals[k] || '\uD83C\uDFC5'} {h.award}</div>
+            <div className="hof-winner">{h.winner}</div>
+            <div className="hof-stat">{h.stat}</div>
+            {h.blurb && <p className="hof-blurb">{h.blurb}</p>}
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  if (p.notFound) {
+    add(0, 'forest', (
+      <>
+        <p className="k r" style={{ '--d': '.15s' }}>Still part of the story.</p>
+        <p className="ln r" style={{ fontSize: '32px', '--d': '.35s' }}>2026 was {fmt(community.msgs)} messages strong.</p>
+        <p className="sf r" style={{ '--d': '.6s' }}>Chatted quietly, cheered from the sidelines, or just getting warmed up &mdash; there&rsquo;s a chapter here with your name on it next year.</p>
+        <button className="btn r" type="button" style={{ '--d': '.85s' }} onClick={cb.onReplay}>Replay community</button>
+        {cb.onTryAnother && (
+          <button className="btn r" type="button" style={{ '--d': '1s', marginTop: '12px', background: 'transparent', color: '#fff', border: '1.5px solid #fff' }} onClick={cb.onTryAnother}>
+            Try another number
+          </button>
+        )}
+      </>
+    ));
+    return b;
+  }
 
   // ---- Chapter 1: Your footprint ----
   intro(1, 'green', 'Your footprint', 'Now it gets personal: how you showed up.');
@@ -139,6 +364,57 @@ function buildBeats(p, community, cb) {
     ));
   }
 
+  // Rank slide
+  if (p.rank) {
+    add(1, 'forest', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Where you land.</p>
+        <p className="big r lime" style={{ fontSize: '150px', '--d': '.25s' }}>#{p.rank}</p>
+        <p className="ln r" style={{ fontSize: '28px', '--d': '.4s' }}>of {fmt(p.totalMembers || community.members)} active members.</p>
+        <p className="sf r" style={{ '--d': '.6s' }}>{fmt(p.n)} messages put you there.</p>
+      </>
+    ));
+  }
+
+  // Night owl / early bird
+  if (p.nightOwl != null || p.earlyBird != null) {
+    const rhythmVerdict =
+      p.nightOwl != null && p.earlyBird != null
+        ? p.nightOwl > p.earlyBird
+          ? 'Certified night owl.'
+          : p.earlyBird > p.nightOwl
+            ? 'Up with the first commit.'
+            : 'Perfectly balanced chaos.'
+        : p.nightOwl != null
+          ? 'You run on night-owl hours.'
+          : 'You run on early-bird hours.';
+    add(1, 'night', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Your posting personality.</p>
+        <p className="big r lime" style={{ fontSize: '42px', lineHeight: '1.08', '--d': '.25s' }}>{rhythmVerdict}</p>
+        <div className="pers-row r" style={{ '--d': '.4s' }}>
+          <PctCard pct={p.nightOwl} label="Night owl" sub="late-night messages" color="#DFFF3A" delay=".45s" />
+          <PctCard pct={p.earlyBird} label="Early bird" sub="early-morning messages" color="#19C968" delay=".65s" />
+        </div>
+        {(p.hour !== null || p.wd) && (
+          <p className="sf r" style={{ '--d': '.8s' }}>
+            {p.hour !== null ? `Peak hour: ${hr(p.hour)}.` : ''}
+            {p.hour !== null && p.wd ? ' ' : ''}
+            {p.wd ? `${p.wd} is your power day.` : ''}
+          </p>
+        )}
+        <p className="sf r" style={{ fontSize: '15px', '--d': '.95s' }}>Share of your messages sent late at night vs early in the morning.</p>
+      </>
+    ));
+  }
+
+  // Chat-mate quiz
+  if (p.quiz && p.quiz.ready && p.quiz.options && p.quiz.options.length) {
+    add(1, 'aura2', (
+      <MateQuiz options={p.quiz.options} />
+    ));
+  }
+
   if (p.mate) {
     add(1, 'aura2', (
       <>
@@ -151,6 +427,12 @@ function buildBeats(p, community, cb) {
         <p className="big r lime" style={{ fontSize: '96px', '--d': '.5s' }}>{p.mate}</p>
         <p className="ln r" style={{ fontSize: '28px', '--d': '.7s' }}>You and {p.mate} traded the most replies.</p>
         <p className="sf r" style={{ '--d': '1s' }}>About {p.exch} back-and-forth exchanges this year.</p>
+        {p.mateInfo && (
+          <p className="sf r" style={{ '--d': '1.1s' }}>
+            {p.mateInfo.mentions != null ? `${fmt(p.mateInfo.mentions)} mentions · ` : ''}
+            {p.mateInfo.isMutual ? "Totally mutual \u2014 you're each other's #1." : 'A one-sided obsession, honestly.'}
+          </p>
+        )}
         <p className="r" style={{ fontSize: '13px', fontWeight: 500, margin: '16px 0 0', color: 'var(--mute)', '--d': '1.2s' }}>
           Estimated from who answered you, or spoke right after you.
         </p>
@@ -159,18 +441,15 @@ function buildBeats(p, community, cb) {
   }
 
   if (p.months >= 3) {
+    const act = p.monthly.map((v, i) => [v, i]).filter(([v]) => v > 0);
+    const quiet = act.length ? act.reduce((a, b) => (a[0] <= b[0] ? a : b)) : null;
     add(1, 'forest', (
       <>
-        <p className="k r" style={{ '--d': '.1s' }}>Your year, month by month.</p>
-        <div className="tiles">
-          {p.monthly.map((c, k) => (
-            <div key={k} className={`tile r ${k === pk ? 'p' : c ? '' : 'q'}`} style={{ '--d': `${k * 0.04}s` }}>
-              <b>{MN[k]}{k === pk ? ' · peak' : ''}</b>
-              <span>{c || '–'}</span>
-            </div>
-          ))}
-        </div>
-        <p className="sf r" style={{ '--d': '.7s' }}>Your busiest month was {MF[pk]}, with {mx} messages.</p>
+        <p className="k r" style={{ '--d': '.1s' }}>Your year at a glance.</p>
+        <p className="big r lime" style={{ fontSize: '56px', '--d': '.2s' }}>{MF[pk]}</p>
+        <p className="ln r" style={{ fontSize: '24px', '--d': '.3s' }}>{fmt(mx)} messages made it your loudest month.</p>
+        <MonthChart data={p.monthly} />
+        <p className="sf r" style={{ '--d': '.75s' }}>{quiet && pk !== quiet[1] ? `Quietest active month: ${MF[quiet[1]]} (${fmt(quiet[0])}). ` : ''}Active in {p.months} of 12 months.</p>
       </>
     ));
   }
@@ -231,6 +510,7 @@ function buildBeats(p, community, cb) {
         ))}
       </h2>
       {p.id2 && <span className="pill r" style={{ '--d': '.5s' }}>Also a {p.id2.toLowerCase()}</span>}
+      {p.tagline && <p className="sf r" style={{ '--d': '.7s' }}>{p.tagline}</p>}
       <div className="notes">
         {p.ev.slice(0, 3).map((e, k) => {
           const [x, y, rot] = positions[k];
@@ -247,6 +527,24 @@ function buildBeats(p, community, cb) {
     </>
   ));
 
+  // Identity receipts
+  if (p.reasons && p.reasons.length) {
+    add(2, 'aura', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>The receipts.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Why you&rsquo;re The {p.id}</h2>
+        {p.reasons.map((r, k) => (
+          <div key={k} className="row r" style={{ '--d': `${0.35 + k * 0.12}s` }}>
+            <span className="n">{k + 1}</span>
+            <span className="t">{r}</span>
+            <span className="v">&#9733;</span>
+          </div>
+        ))}
+      </>
+    ));
+  }
+
+  if (p.topTopic) {
   // Top discussed topic
   add(2, 'aura2', (
     <>
@@ -256,7 +554,9 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.6s' }}>It shows exactly where your curiosity lives.</p>
     </>
   ));
+  }
 
+  if (p.discussionStyle) {
   // Discussion style
   add(2, 'green', (
     <>
@@ -266,7 +566,9 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.6s' }}>That&rsquo;s the energy you brought to every thread.</p>
     </>
   ));
+  }
 
+  if (p.helpfulness != null) {
   // Helpfulness record
   add(2, 'aura', (
     <>
@@ -278,7 +580,9 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.6s' }}>People learned from you &mdash; that&rsquo;s the real flex.</p>
     </>
   ));
+  }
 
+  if (p.curiosity != null) {
   // Technical curiosity
   add(2, 'night', (
     <>
@@ -290,7 +594,9 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.6s' }}>Curiosity that never quit.</p>
     </>
   ));
+  }
 
+  if (p.circle && p.circle.length) {
   // Community circle
   add(2, 'mist', (
     <>
@@ -301,12 +607,13 @@ function buildBeats(p, community, cb) {
         <div key={k} className="row r" style={{ '--d': `${0.4 + k * 0.12}s` }}>
           <span className="n">{k + 1}</span>
           <span className="t">{name}</span>
-          <span className="v">&#9829;</span>
+          <span className="v">{p.top3Full && p.top3Full[k] && p.top3Full[k].scorePct != null ? `${p.top3Full[k].scorePct}%` : '\u2665'}</span>
         </div>
       ))}
       <p className="sf r" style={{ '--d': '.8s' }}>Good chats happen with good people.</p>
     </>
   ));
+  }
 
   // ---- Chapter 3: Your timeline ----
   if (p.tl.length) {
@@ -326,6 +633,7 @@ function buildBeats(p, community, cb) {
     ));
   }
 
+  if (p.firstMessage) {
   // First & last message
   add(3, 'aura', (
     <>
@@ -335,14 +643,60 @@ function buildBeats(p, community, cb) {
         <span className="t">{p.firstMessage}</span>
         <span className="v">&#10024;</span>
       </div>
-      <p className="k r" style={{ '--d': '.45s', marginTop: 20 }}>And how it ended.</p>
+      {p.lastMessage && (<><p className="k r" style={{ '--d': '.45s', marginTop: 20 }}>And how it ended.</p>
       <div className="row r" style={{ '--d': '.6s' }}>
         <span className="n">2</span>
         <span className="t">{p.lastMessage}</span>
         <span className="v">&#127881;</span>
-      </div>
+      </div></>)}
     </>
   ));
+  }
+
+  // Standout moments (project)
+  if (p.standoutMoments && p.standoutMoments.length) {
+    const proj = p.standoutMoments.find((m) => m.type === 'project');
+    if (proj) {
+      add(3, 'aura', (
+        <>
+          <p className="k r" style={{ '--d': '.1s' }}>{proj.date} · {proj.label}</p>
+          <p className="ln r" style={{ fontSize: '32px', '--d': '.3s' }}>{proj.text}</p>
+          {proj.url && (
+            <a className="pill r lime" style={{ '--d': '.55s' }} href={proj.url} target="_blank" rel="noreferrer">View the project &rarr;</a>
+          )}
+        </>
+      ));
+    }
+    const insights = p.standoutMoments.filter((m) => m.type !== 'project');
+    if (insights.length) {
+      add(3, 'mist', (
+        <>
+          <h2 className="ln r" style={{ fontSize: '34px', margin: '0' }}>Moments that landed</h2>
+          <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.1s' }}>Standout messages from your year.</p>
+          {insights.map((m, k) => (
+            <div key={k} className="row r" style={{ '--d': `${0.3 + k * 0.12}s` }}>
+              <span className="n">&#9733;</span>
+              <span className="t">{m.label}</span>
+              <span className="v">{m.date ? m.date.slice(5) : ''}</span>
+            </div>
+          ))}
+          <p className="sf r" style={{ '--d': '.8s' }}>The group noticed. So did we.</p>
+        </>
+      ));
+    }
+  }
+
+  // Day-by-day calendar
+  if (p.daySeries && p.daySeries.length) {
+    add(3, 'night', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Your year, day by day.</p>
+        <h2 className="ln r" style={{ fontSize: '32px', margin: '0', '--d': '.2s' }}>Every square is a day</h2>
+        <YearCalendar days={p.daySeries} />
+        <p className="sf r" style={{ '--d': '.5s' }}>Brighter means louder. Dark cells are rest days.</p>
+      </>
+    ));
+  }
 
   // Year at a glance (month, day, hour, streak)
   add(3, 'night', (
@@ -369,6 +723,7 @@ function buildBeats(p, community, cb) {
     ));
   }
 
+  if (p.biggestDiscussion) {
   // Biggest discussion
   add(3, 'aura2', (
     <>
@@ -377,7 +732,9 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.55s' }}>You carried that thread.</p>
     </>
   ));
+  }
 
+  if (p.mostSharedResource) {
   // Most shared resource
   add(3, 'green', (
     <>
@@ -386,6 +743,7 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.55s' }}>Sharing is the community&rsquo;s superpower.</p>
     </>
   ));
+  }
 
   // Project milestone
   if (p.projectMilestone) {
@@ -408,29 +766,10 @@ function buildBeats(p, community, cb) {
 
   intro(4, 'forest', 'The finale', 'Your year, wrapped up and ready to share.');
   add(4, 'forest', (
-    <>
-      <p className="k r" style={{ '--d': '.1s' }}>Your 2026, summed up.</p>
-      <div className="card r" style={{ marginTop: '20px', '--d': '.3s' }}>
-        <span className="g" aria-hidden="true">26</span>
-        <small>My Python 9ja 2026</small>
-        <b>{p.name}</b>
-        <u>The {p.id}</u>
-        <div className="cs">
-          {cs.map((x, i) => (
-            <div key={i}>
-              <strong>{x[0]}</strong>
-              <em>{x[1]}</em>
-            </div>
-          ))}
-        </div>
-        <p className="ft">Python 9ja in 2026: {fmt(community.msgs)} messages, top topic {community.topTopic}</p>
-      </div>
-      <p className="sf r" style={{ fontSize: '15px', marginTop: '16px', '--d': '.6s' }}>
-        Just the basics. In the live app you can download this 9:16 card or share it to WhatsApp Status.
-      </p>
-    </>
+    <FlexCard member={p} community={community} stats={p.flexStats && p.flexStats.length ? p.flexStats : cs} />
   ));
 
+  if (p.summary) {
   // One-line summary
   add(4, 'aura2', (
     <>
@@ -439,15 +778,23 @@ function buildBeats(p, community, cb) {
       <p className="sf r" style={{ '--d': '.55s' }}>The {p.id} of Python 9ja &mdash; 2026, wrapped.</p>
     </>
   ));
+  }
 
   add(4, 'aura', (
     <>
       <p className="k r" style={{ '--d': '.1s' }}>That&rsquo;s your 2026.</p>
       <p className="ln r" style={{ fontSize: '42px', '--d': '.3s' }}>Thanks for being part of Python 9ja.</p>
       <button className="btn r" type="button" style={{ '--d': '.7s' }} onClick={cb.onReplay}>Replay</button>
-      <button className="btn r" type="button" style={{ '--d': '.8s', background: 'transparent', color: '#fff', border: '1.5px solid #fff', marginTop: '12px' }} onClick={cb.onSwap}>
-        Try another member
-      </button>
+      {cb.onDownload && (
+        <button className="btn r" type="button" style={{ '--d': '.85s', marginTop: '12px', background: 'transparent', color: '#fff', border: '1.5px solid #fff' }} onClick={cb.onDownload}>
+          ⬇ Download summary image
+        </button>
+      )}
+      {cb.canSwap && (
+        <button className="btn r" type="button" style={{ '--d': '.8s', background: 'transparent', color: '#fff', border: '1.5px solid #fff', marginTop: '12px' }} onClick={cb.onSwap}>
+          Try another member
+        </button>
+      )}
     </>
   ));
 
@@ -478,9 +825,323 @@ function Counter({ value }) {
   return <span>{fmt(display)}</span>;
 }
 
+// ---------- month bars (community) ----------
+function MonthBars({ data }) {
+  if (!data || !data.length) return null;
+  const max = Math.max(...data, 1);
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: '180px', marginTop: '24px' }}>
+      {data.map((v, i) => (
+        <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '7px' }}>
+          <div style={{ width: '100%', height: `${Math.max(4, (v / max) * 140)}px`, borderRadius: '7px 7px 2px 2px', background: v === max ? '#19C968' : 'rgba(255,255,255,0.28)' }} />
+          <span style={{ fontSize: '10px', fontWeight: 700, opacity: 0.75 }}>{MN[i]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------- posting personality ring card ----------
+function PctCard({ pct, label, sub, color, delay }) {
+  const C = 2 * Math.PI * 52;
+  const val = typeof pct === 'number' ? Math.max(0, Math.min(100, pct)) : null;
+  return (
+    <div className="pers-card">
+      <div className="pers-ringwrap">
+        <svg viewBox="0 0 120 120" className="pers-ring" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" className="pers-track" />
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            className="pers-fg"
+            style={{ stroke: color, strokeDasharray: C, strokeDashoffset: val != null ? C * (1 - val / 100) : C, animationDelay: delay }}
+          />
+        </svg>
+        <div className="pers-pct" style={{ color }}>{val != null ? `${Math.round(val)}%` : '–'}</div>
+      </div>
+      <div className="pers-lab">{label}</div>
+      <div className="pers-sub">{sub}</div>
+    </div>
+  );
+}
+
+// ---------- month chart (your year at a glance) ----------
+function MonthChart({ data }) {
+  const max = Math.max(...data, 1);
+  const pk = data.indexOf(max);
+  return (
+    <div className="mchart r" style={{ '--d': '.4s' }} role="img" aria-label="Your messages per month in 2026">
+      <div className="mchart-bars">
+        {data.map((v, i) => (
+          <div key={i} className="mchart-col">
+            {i === pk && max > 0
+              ? <span className="mchart-bubble">{cfmt(v)}</span>
+              : <span className="mchart-val">{v ? cfmt(v) : ''}</span>}
+            <div className="mchart-track">
+              <div
+                className={`mchart-bar${i === pk && max > 0 ? ' peak' : ''}${v ? '' : ' zero'}`}
+                style={{ height: `${Math.max(3, (v / max) * 100)}%`, animationDelay: `${i * 0.05}s` }}
+              />
+            </div>
+            <span className="mchart-lab">{MN[i]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- chat-mate quiz ----------
+function MateQuiz({ options }) {
+  const [picked, setPicked] = React.useState(null);
+  const [opts] = React.useState(() => {
+    const a = [...(options || [])];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  });
+  if (!opts.length) return null;
+  const correct = opts.find((o) => o.is_top1);
+  return (
+    <div>
+      <p className="k">Quick quiz</p>
+      <p className="ln" style={{ fontSize: '30px' }}>Who was your #1 chat mate?</p>
+      <p className="sf" style={{ marginTop: '6px' }}>Tap your answer — your most-replied-with person of 2026.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '20px' }}>
+        {opts.map((o, idx) => {
+          const show = picked !== null;
+          const isRight = show && o.is_top1;
+          const isWrongPick = show && picked === idx && !o.is_top1;
+          const bg = isRight ? '#19C968' : isWrongPick ? '#5C1F24' : '#131A12';
+          const fg = isRight ? '#06210F' : '#F2F5F0';
+          const bd = isRight ? '#19C968' : isWrongPick ? '#8A2A33' : '#2A3A26';
+          return (
+            <button
+              key={idx}
+              type="button"
+              disabled={show}
+              onClick={() => setPicked(idx)}
+              style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
+                width: '100%', padding: '15px 18px', borderRadius: '14px', border: `1.5px solid ${bd}`,
+                background: bg, color: fg, fontSize: '16px', fontWeight: 700, textAlign: 'left',
+                cursor: show ? 'default' : 'pointer',
+              }}
+            >
+              <span>{o.name}{isRight ? ' ✓' : ''}</span>
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <p className="sf" style={{ marginTop: '16px' }}>
+          {opts[picked].is_top1
+            ? 'Correct — your group-chat memory serves you well.'
+            : `Close. Your #1 was ${correct ? correct.name : 'someone else'}.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ---------- year calendar (per-member day series) ----------
+function YearCalendar({ days }) {
+  if (!days || !days.length) return null;
+  const nums = days.filter((d) => typeof d === 'number');
+  const max = Math.max(...nums, 1);
+  const color = (v) => {
+    if (v === null || v === undefined) return 'rgba(255,255,255,0.07)';
+    if (v === 0) return 'rgba(255,255,255,0.15)';
+    const t = v / max;
+    if (t < 0.02) return '#14401F';
+    if (t < 0.08) return '#1B5E2B';
+    if (t < 0.25) return '#19C968';
+    if (t < 0.6) return '#4ADE80';
+    return '#8EFF71';
+  };
+  return (
+    <div style={{ marginTop: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(18, 1fr)', gap: '4px' }}>
+        {days.map((v, i) => {
+          const iso = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+          return (
+            <span
+              key={i}
+              title={`${iso}${typeof v === 'number' ? ` · ${fmt(v)} messages` : ''}`}
+              style={{ aspectRatio: '1', borderRadius: '3px', background: color(v) }}
+            />
+          );
+        })}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', fontSize: '11px', fontWeight: 600, opacity: 0.75 }}>
+        <span>Less</span>
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(255,255,255,0.15)' }} />
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#14401F' }} />
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#19C968' }} />
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#8EFF71' }} />
+        <span>More</span>
+        <span style={{ marginLeft: 'auto', fontWeight: 700 }}>Loudest day: {fmt(max)} msgs</span>
+      </div>
+    </div>
+  );
+}
+
+
+// ---------- summary card download (PNG via canvas) ----------
+let flexNameOverride = '';
+
+function drawSummaryCard({ displayName, archetype, stats, msgs }) {
+  const W = 1080, H = 1920;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+
+  const bg = x.createLinearGradient(0, 0, W * 0.6, H);
+  bg.addColorStop(0, '#06281F'); bg.addColorStop(0.55, '#04150F'); bg.addColorStop(1, '#0A0A0A');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W * 0.85, H * 0.12, 40, W * 0.85, H * 0.12, 760);
+  glow.addColorStop(0, 'rgba(25,201,104,0.55)'); glow.addColorStop(1, 'rgba(25,201,104,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  const glow2 = x.createRadialGradient(W * 0.05, H * 0.95, 40, W * 0.05, H * 0.95, 700);
+  glow2.addColorStop(0, 'rgba(223,255,58,0.30)'); glow2.addColorStop(1, 'rgba(223,255,58,0)');
+  x.fillStyle = glow2; x.fillRect(0, 0, W, H);
+
+  x.font = '800 520px Inter, sans-serif';
+  x.strokeStyle = 'rgba(255,255,255,0.13)'; x.lineWidth = 2;
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  x.strokeText('26', W - 430, H - 260);
+
+  const fitFont = (weight, start, text, maxW) => {
+    let size = start;
+    x.font = `${weight} ${size}px Inter, sans-serif`;
+    while (x.measureText(text).width > maxW && size > 40) { size -= 8; x.font = `${weight} ${size}px Inter, sans-serif`; }
+    return size;
+  };
+
+  x.fillStyle = '#9DBBAE';
+  x.font = '500 34px Inter, sans-serif';
+  try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
+  x.fillText('MY PYTHON 9JA 2026', 90, 215);
+  try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+
+  const name = (displayName || 'Your name').trim() || 'Your name';
+  fitFont(800, 170, name, 900);
+  x.fillStyle = '#FFFFFF';
+  x.fillText(name, 90, 460);
+
+  const arch = `The ${archetype || ''}`.trim();
+  fitFont(800, 68, arch, 900);
+  x.fillStyle = '#DFFF3A';
+  x.fillText(arch, 90, 580);
+
+  x.fillStyle = 'rgba(255,255,255,0.18)';
+  x.fillRect(90, 660, 900, 3);
+
+  const list = (stats && stats.length ? stats : []).slice(0, 4);
+  list.forEach((st, idx) => {
+    const colX = 90 + (idx % 2) * 460;
+    const rowY = 830 + Math.floor(idx / 2) * 240;
+    const val = String(st[0] ?? '—');
+    fitFont(800, 80, val, 400);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(val, colX, rowY);
+    x.font = '600 30px Inter, sans-serif';
+    x.fillStyle = '#9DBBAE';
+    x.fillText(String(st[1] || '').toUpperCase(), colX, rowY + 52);
+  });
+
+  x.font = '500 32px Inter, sans-serif';
+  x.fillStyle = '#9DBBAE';
+  x.fillText(`Python 9ja in 2026 · ${fmt(msgs || 0)} messages`, 90, H - 110);
+  x.textAlign = 'right';
+  x.font = '700 30px Inter, sans-serif';
+  x.fillStyle = '#19C968';
+  x.fillText('PYTHON 9JA', W - 90, H - 110);
+  x.textAlign = 'left';
+
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'member';
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `python9ja-2026-${slug}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, 'image/png');
+}
+
+// ---------- flex card (finale) ----------
+function FlexCard({ member, community, stats }) {
+  const [name, setName] = React.useState(member.name || '');
+  const needsName = member.isNamed === false;
+  const displayName = needsName ? (name.trim() || 'Your name') : member.name;
+  return (
+    <>
+      <p className="k r" style={{ '--d': '.1s' }}>Your 2026, summed up.</p>
+      <div className="card r" style={{ marginTop: '20px', '--d': '.3s' }}>
+        <span className="g" aria-hidden="true">26</span>
+        <small>My Python 9ja 2026</small>
+        <b>{displayName}</b>
+        <u>The {member.id}</u>
+        <div className="cs">
+          {stats.map((x, i) => (
+            <div key={i}>
+              <strong>{x[0]}</strong>
+              <em>{x[1]}</em>
+            </div>
+          ))}
+        </div>
+        <p className="ft">Python 9ja in 2026: {fmt(community.msgs)} messages{community.topTopic ? `, top topic ${community.topTopic}` : ''}</p>
+      </div>
+      {needsName && (
+        <div className="r" style={{ '--d': '.55s', marginTop: '18px', textAlign: 'left' }}>
+          <label htmlFor="flex-name" style={{ display: 'block', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', opacity: 0.8, marginBottom: '8px' }}>
+            ADD YOUR NAME FOR THIS CARD
+          </label>
+          <input
+            id="flex-name"
+            value={name}
+            onChange={(e) => { setName(e.target.value); flexNameOverride = e.target.value; }}
+            placeholder="Type your name"
+            style={{
+              width: '100%', padding: '13px 15px', borderRadius: '12px', border: '1.5px solid #2A3A26',
+              background: '#131A12', color: '#F2F5F0', fontSize: '16px', fontWeight: 600, outline: 'none',
+            }}
+          />
+        </div>
+      )}
+        <button
+          type="button"
+          className="r"
+          style={{ '--d': '.55s', marginTop: '16px', width: '100%', padding: '15px 20px', borderRadius: '14px', border: 0, background: '#DFFF3A', color: '#0A0A0A', font: '800 16px Inter, sans-serif', cursor: 'pointer', pointerEvents: 'auto' }}
+          onClick={() => drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs })}
+        >
+          ⬇ Download summary image
+        </button>
+      <p className="sf r" style={{ fontSize: '15px', marginTop: '16px', '--d': '.6s' }}>
+        Just the basics. Download it below and share it anywhere.
+      </p>
+    </>
+  );
+}
+
 // ---------- main component ----------
 export function WrappedChapters() {
-  const { currentMember, setMemberKey, members, community } = useWrapped();
+  const { currentMember, setMemberKey, members, community, ready } = useWrapped();
+  const router = useRouter();
+
+  // No phone entered yet -> fall back to the start (phone entry) page
+  React.useEffect(() => {
+    if (!sessionStorage.getItem('wrapped_hash')) {
+      router.replace('/wrapp/phone');
+    }
+  }, [router]);
   const bodyRef = React.useRef(null);
   const [i, setI] = React.useState(0);
 
@@ -493,9 +1154,22 @@ export function WrappedChapters() {
     setI(0);
   }, [currentMember.key, members, setMemberKey]);
 
+  const onDownload = React.useCallback(() => {
+    const name = (flexNameOverride || '').trim() || currentMember.name;
+    const stats = currentMember.flexStats && currentMember.flexStats.length
+      ? currentMember.flexStats
+      : [[fmt(currentMember.n), 'messages'], [fmt(currentMember.days), 'active days'], [currentMember.id || '—', 'archetype']];
+    drawSummaryCard({ displayName: name, archetype: currentMember.id, stats, msgs: community.msgs });
+  }, [currentMember, community]);
+
+  const onTryAnother = React.useCallback(() => {
+    try { sessionStorage.removeItem('wrapped_hash'); } catch (e) { /* ignore */ }
+    router.push('/wrapp/phone');
+  }, [router]);
+
   const beats = React.useMemo(
-    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap }),
-    [currentMember, community, replay, swap]
+    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap, onDownload, onTryAnother, canSwap: members.length > 1 }),
+    [currentMember, community, replay, swap, onDownload, onTryAnother]
   );
 
   const next = React.useCallback(() => setI((v) => Math.min(v + 1, beats.length - 1)), [beats.length]);
@@ -510,16 +1184,27 @@ export function WrappedChapters() {
     return () => window.removeEventListener('keydown', onKey);
   }, [next, prev]);
 
-  // scale-to-fit for oversized content
+  // scale-to-fit for oversized content (measured next frame, after mount)
   React.useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     const fit = body.firstElementChild;
     const inEl = fit && fit.firstElementChild;
     if (!inEl) return;
-    inEl.style.transform = '';
-    const s = Math.max(0.5, Math.min(1, fit.clientHeight / (inEl.offsetHeight || 1), fit.clientWidth / (inEl.scrollWidth || 1)));
-    if (s < 1) inEl.style.transform = `scale(${s})`;
+    let raf = 0;
+    const measure = () => {
+      inEl.style.transform = '';
+      const fh = fit.clientHeight, fw = fit.clientWidth;
+      const ih = inEl.offsetHeight, iw = inEl.scrollWidth;
+      if (!fh || !fw || !ih || !iw) return;
+      const s = Math.max(0.45, Math.min(1, fh / ih, fw / iw));
+      if (Number.isFinite(s) && s < 1) {
+        inEl.style.transformOrigin = 'center center';
+        inEl.style.transform = `scale(${s})`;
+      }
+    };
+    raf = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(raf);
   }, [i, beats]);
 
   const touch = React.useRef(null);
@@ -556,6 +1241,20 @@ export function WrappedChapters() {
     return 0;
   };
 
+  if (!ready) {
+    return (
+      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+        <div className="stage night">
+          <div className="grain" aria-hidden="true" />
+          <div className="col" style={{ justifyContent: 'center' }}>
+            <p className="k" style={{ '--d': '.1s' }}>Loading your 2026…</p>
+            <p className="ln" style={{ fontSize: '34px', '--d': '.3s' }}>One sec — pulling your story together.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
       <div className={`stage ${cur ? cur.bg : ''}`}>
@@ -569,15 +1268,19 @@ export function WrappedChapters() {
             ))}
           </div>
           <div className="chap">{CH[chapterIdx]}</div>
-          <button className="demo" type="button" onClick={swap}>
-            Demo · {currentMember.name} ⇄
-          </button>
-          <MusicPlayer chapter={chapterIdx} />
+          {members.length > 1 ? (
+            <button className="demo" type="button" onClick={swap}>
+              {currentMember.name} ⇄
+            </button>
+          ) : (
+            <span className="demo">{currentMember.notFound ? 'Community only' : currentMember.name}</span>
+          )}
+          <MusicPlayer chapter={chapterIdx} hidden={chapterIdx === 4 || i === beats.length - 1} />
           <div className="zl" aria-hidden="true" onClick={prev} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="body" ref={bodyRef} aria-live="polite">
             <div className="fit">
-              <div className="in">{cur ? cur.html : null}</div>
+              <div className="in" key={`${currentMember.key}-${i}`}>{cur ? cur.html : null}</div>
             </div>
           </div>
           <button className="nx" type="button" aria-label={i < beats.length - 1 ? 'Next' : 'Last screen'} onClick={next}>

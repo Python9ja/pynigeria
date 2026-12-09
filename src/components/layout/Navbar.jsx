@@ -20,7 +20,7 @@ const NAV_LINKS = [
 
 // Pages where the nav should be completely hidden
 // Includes exact paths + /dev-of-the-week/* slug pages
-export const HIDDEN_PATHS = ["/register", "/login", "/survey/2026", "/dev-of-the-week","/wrapp/2026"];
+export const HIDDEN_PATHS = ["/register", "/login", "/survey/2026", "/dev-of-the-week","/wrapp/2026", "/wrapp/phone"];
 
 const ms = (name, extra = {}) => (
   <span className="material-symbols-outlined" style={{ fontSize: 20, verticalAlign: "middle", ...extra }}>{name}</span>
