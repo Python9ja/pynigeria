@@ -26,6 +26,20 @@ function weekdayOfDayArray(arr) {
   return DAY_NAMES[d.getUTCDay()];
 }
 
+function weekendPctOfDayArray(arr) {
+  if (!Array.isArray(arr) || !arr.length) return null;
+  let total = 0, weekend = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const c = typeof arr[i] === 'number' ? arr[i] : 0;
+    total += c;
+    const dow = new Date(Date.UTC(2026, 0, 1 + i)).getUTCDay();
+    if (dow === 0 || dow === 6) weekend += c;
+  }
+  return total > 0 ? Math.round((weekend / total) * 1000) / 10 : null;
+}
+
+function numOrNull(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+
 function buildVoice(fp) {
   const voice = [];
   if (fp.links_shared > 0) voice.push(['Links shared', fp.links_shared]);
@@ -52,6 +66,28 @@ export function mapMemberData(raw) {
 
   const monthly = Array.isArray(fp.messages_by_month) ? fp.messages_by_month : [];
   const daySeries = Array.isArray(fp.messages_by_day) ? fp.messages_by_day : [];
+
+  const yoyRaw = raw.yoy && typeof raw.yoy === 'object' ? raw.yoy : null;
+  const yoy = yoyRaw ? {
+      messages: numOrNull(yoyRaw.messages) || 0,
+      percentile: numOrNull(yoyRaw.percentile),
+      activeDays: numOrNull(yoyRaw.activeDays),
+      msgsPerDay: numOrNull(yoyRaw.msgsPerDay),
+      longestStreak: numOrNull(yoyRaw.longestStreak),
+      weekendPct: numOrNull(yoyRaw.weekendPct),
+      nightOwlPct: numOrNull(yoyRaw.nightOwlPct),
+      earlyBirdPct: numOrNull(yoyRaw.earlyBirdPct),
+      timePreference: typeof yoyRaw.timePreference === 'string' ? yoyRaw.timePreference : null,
+      activityTitle: typeof yoyRaw.activityTitle === 'string' ? yoyRaw.activityTitle : null,
+      favoriteEmoji: typeof yoyRaw.favoriteEmoji === 'string' ? yoyRaw.favoriteEmoji : null,
+      conversationStarters: numOrNull(yoyRaw.conversationStarters),
+      repliesReceived: numOrNull(yoyRaw.repliesReceived),
+      helpingMessages: numOrNull(yoyRaw.helpingMessages),
+      questionMessages: numOrNull(yoyRaw.questionMessages),
+      avgResponseMinutes: numOrNull(yoyRaw.avgResponseMinutes),
+      wasFirstMessage: !!yoyRaw.wasFirstMessage,
+      wasLastMessage: !!yoyRaw.wasLastMessage,
+    } : null;
 
   // timeline: day_one + standout moments, chronological
   const tl = [];
@@ -174,6 +210,8 @@ export function mapMemberData(raw) {
     mostSharedResource: null,
     projectMilestone,
     summary: iden.tagline || iden.archetype || null,
+    weekendPct: weekendPctOfDayArray(daySeries),
+    yoy,
   };
 }
 
@@ -212,5 +250,6 @@ export function mapGlobalData(g) {
     topTopicCount: null,
     topTopicMore: [],
     topMembers: [],
+    lastYear: (g && g.__lyCommunity) || null,
   };
 }

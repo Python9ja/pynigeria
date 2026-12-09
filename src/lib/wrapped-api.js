@@ -29,13 +29,29 @@ export async function phoneToHash(rawPhone, salt = SALT) {
 /**
  * Fetch global data (community stats)
  */
+let yoyCache = null;
+async function fetchYoYData() {
+  if (yoyCache !== null) return yoyCache;
+  try {
+    let res = await fetch(`${BASE_URL}/yoy.json`);
+    if (!res.ok) res = await fetch("/yoy.json");
+    yoyCache = res.ok ? await res.json() : null;
+  } catch {
+    yoyCache = null;
+  }
+  return yoyCache;
+}
+
 export async function fetchGlobalData() {
   const res = await fetch(`${BASE_URL}/global.json`);
   if (!res.ok) {
     console.error("Failed to fetch global data");
     throw new Error("Network error");
   }
-  return res.json();
+  const data = await res.json();
+  const yoyMap = await fetchYoYData();
+  if (yoyMap && yoyMap.__community) data.__lyCommunity = yoyMap.__community;
+  return data;
 }
 
 /**
@@ -50,5 +66,8 @@ export async function fetchMemberData(hash) {
     console.error("Failed to fetch member data");
     throw new Error("Network error");
   }
-  return res.json();
+  const data = await res.json();
+  const yoyMap = await fetchYoYData();
+  if (yoyMap) data.yoy = yoyMap[hash] || null;
+  return data;
 }

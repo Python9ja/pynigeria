@@ -302,6 +302,40 @@ function buildBeats(p, community, cb) {
     ));
   }
 
+  // Last year, community level (bonus YoY)
+  if (community.lastYear) {
+    const lyC = community.lastYear;
+    const dMsgsC = lyC.totalMessages > 0 ? Math.round(((community.msgs - lyC.totalMessages) / lyC.totalMessages) * 100) : null;
+    const dMembC = lyC.activeMembers > 0 ? Math.round(((community.members - lyC.activeMembers) / lyC.activeMembers) * 100) : null;
+    add(0, 'green', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>And last year?</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>2025 set the pace.</h2>
+        <div className="row r" style={{ '--d': '.35s' }}>
+          <span className="n">25</span>
+          <span className="t">Messages last year</span>
+          <span className="v"><Counter value={lyC.totalMessages || 0} /></span>
+        </div>
+        <div className="row r" style={{ '--d': '.5s' }}>
+          <span className="n">26</span>
+          <span className="t">Messages this year</span>
+          <span className="v"><Counter value={community.msgs || 0} /></span>
+        </div>
+        <div className="row r" style={{ '--d': '.65s' }}>
+          <span className="n">&#9733;</span>
+          <span className="t">Active members · {fmt(lyC.activeMembers || 0)} &rarr; {fmt(community.members || 0)}</span>
+          <span className="v">{dMembC !== null ? `${dMembC >= 0 ? '+' : ''}${dMembC}%` : ''}</span>
+        </div>
+        {dMsgsC !== null && (
+          <p className="r" style={{ '--d': '.8s', fontWeight: 700 }}>
+            {dMsgsC >= 0 ? `+${dMsgsC}% more messages than last year.` : `${dMsgsC}% vs last year — fewer, but mighty.`}
+          </p>
+        )}
+        {lyC.busiestDay && <p className="sf r" style={{ '--d': '.95s' }}>Busiest day of 2025: {lyC.busiestDay}.</p>}
+      </>
+    ));
+  }
+
   if (p.notFound) {
     add(0, 'forest', (
       <>
@@ -752,6 +786,99 @@ function buildBeats(p, community, cb) {
         <p className="k r" style={{ '--d': '.1s' }}>Something to be proud of.</p>
         <p className="ln r" style={{ fontSize: '36px', '--d': '.3s' }}>{p.projectMilestone}</p>
         <p className="sf r" style={{ '--d': '.55s' }}>That&rsquo;s 2026 energy. &#128640;</p>
+      </>
+    ));
+  }
+
+  // Last year vs this year (2025 stats joined by phone hash)
+  if (p.yoy) {
+    const ly = p.yoy;
+    const dPct = (now, then) => (typeof now === 'number' && typeof then === 'number' && then > 0 ? Math.round(((now - then) / then) * 100) : null);
+    const dTag = (d) => (d === null ? '' : `${d >= 0 ? '+' : ''}${d}%`);
+    const dMsgs = dPct(p.n, ly.messages);
+
+    add(3, 'night', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Before 2026, there was 2025.</p>
+        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>A year makes a difference.</h2>
+        <div className="row r" style={{ '--d': '.4s' }}>
+          <span className="n">25</span>
+          <span className="t">Messages last year</span>
+          <span className="v"><Counter value={ly.messages || 0} /></span>
+        </div>
+        <div className="row r" style={{ '--d': '.55s' }}>
+          <span className="n">26</span>
+          <span className="t">Messages this year</span>
+          <span className="v"><Counter value={p.n || 0} /></span>
+        </div>
+        {dMsgs !== null && (
+          <p className="r" style={{ '--d': '.7s', fontWeight: 700 }}>
+            {dMsgs >= 0 ? `+${dMsgs}% year over year. Growth looks good on you.` : `${dMsgs}% vs last year — fewer messages, same you.`}
+          </p>
+        )}
+        {ly.messages === 0 && <p className="sf r" style={{ '--d': '.7s' }}>Quiet last year — 2026 was your comeback.</p>}
+      </>
+    ));
+
+    const cmp = [];
+    if (typeof ly.activeDays === 'number' && p.days) cmp.push(['Active days', `${fmt(ly.activeDays)} \u2192 ${fmt(p.days)}`, dTag(dPct(p.days, ly.activeDays))]);
+    if (typeof ly.longestStreak === 'number' && typeof p.streak === 'number' && p.streak) cmp.push(['Longest streak', `${ly.longestStreak}d \u2192 ${p.streak}d`, dTag(dPct(p.streak, ly.longestStreak))]);
+    if (typeof ly.weekendPct === 'number' && typeof p.weekendPct === 'number') cmp.push(['Weekend messages', `${ly.weekendPct}% \u2192 ${p.weekendPct}%`, dTag(dPct(p.weekendPct, ly.weekendPct))]);
+    if (typeof ly.nightOwlPct === 'number' && typeof p.nightOwl === 'number') cmp.push(['Night-owl messages', `${ly.nightOwlPct}% \u2192 ${p.nightOwl}%`, dTag(dPct(p.nightOwl, ly.nightOwlPct))]);
+    if (cmp.length) {
+      add(3, 'white', (
+        <>
+          <p className="k r" style={{ '--d': '.1s' }}>Then vs now.</p>
+          <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Same you, new levels.</h2>
+          {cmp.map((r, k) => (
+            <div key={k} className="row r" style={{ '--d': `${0.4 + k * 0.15}s` }}>
+              <span className="n">&#9733;</span>
+              <span className="t">{r[0]} · {r[1]}</span>
+              <span className="v">{r[2]}</span>
+            </div>
+          ))}
+          <p className="sf r" style={{ '--d': '.9s' }}>2025 on the left, 2026 on the right.</p>
+        </>
+      ));
+    }
+
+    const styleMap = { night_owl: ['Night owl', '\u{1F989}'], early_bird: ['Early bird', '\u{1F305}'], daytime: ['Daytime poster', '\u2600\uFE0F'] };
+    const styleLy = ly.timePreference ? styleMap[ly.timePreference] : null;
+    add(3, 'aura2', (
+      <>
+        <p className="k r" style={{ '--d': '.1s' }}>Last year&rsquo;s you.</p>
+        {ly.activityTitle && <p className="ln r" style={{ fontSize: '32px', '--d': '.25s' }}>{ly.activityTitle}</p>}
+        {ly.wasFirstMessage && <p className="sf r" style={{ '--d': '.4s' }}>You sent the very first message of 2025. &#127937;</p>}
+        {ly.wasLastMessage && <p className="sf r" style={{ '--d': '.4s' }}>And the last one, too. &#127881;</p>}
+        {styleLy && (
+          <div className="row r" style={{ '--d': '.5s' }}>
+            <span className="n">&#9733;</span>
+            <span className="t">Posting style last year</span>
+            <span className="v">{styleLy[0]} {styleLy[1]}</span>
+          </div>
+        )}
+        {ly.favoriteEmoji && (
+          <div className="row r" style={{ '--d': '.62s' }}>
+            <span className="n">&#9733;</span>
+            <span className="t">Favorite emoji</span>
+            <span className="v">{ly.favoriteEmoji}</span>
+          </div>
+        )}
+        {typeof ly.conversationStarters === 'number' && ly.conversationStarters > 0 && (
+          <div className="row r" style={{ '--d': '.74s' }}>
+            <span className="n">&#9733;</span>
+            <span className="t">Conversations started</span>
+            <span className="v">{fmt(ly.conversationStarters)}</span>
+          </div>
+        )}
+        {typeof ly.avgResponseMinutes === 'number' && ly.avgResponseMinutes > 0 && (
+          <div className="row r" style={{ '--d': '.86s' }}>
+            <span className="n">&#9733;</span>
+            <span className="t">Avg. reply time last year</span>
+            <span className="v">~{Math.round(ly.avgResponseMinutes)} min</span>
+          </div>
+        )}
+        <p className="sf r" style={{ '--d': '1s' }}>Same group. A year apart. Look how far you&rsquo;ve come.</p>
       </>
     ));
   }
