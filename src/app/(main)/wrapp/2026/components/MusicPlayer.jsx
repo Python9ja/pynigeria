@@ -15,7 +15,7 @@ const TRACKS = [
 const pill = {
   border: 0,
   borderRadius: 99,
-  padding: '7px 12px',
+  padding: '9px 12px',
   font: '500 12px Inter, sans-serif',
   background: 'var(--btn)',
   color: 'var(--bf)',
@@ -23,6 +23,9 @@ const pill = {
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,
+  opacity: 0.88,
+  backdropFilter: 'blur(6px)',
+  boxShadow: '0 6px 18px rgba(0,0,0,0.25)',
 };
 
 const EQ = (
@@ -31,7 +34,7 @@ const EQ = (
   </span>
 );
 
-export default function MusicPlayer({ chapter = 0 }) {
+export default function MusicPlayer({ chapter = 0, hidden = false }) {
   const [playing, setPlaying] = React.useState(false);
   const audioRef = React.useRef(null);
   const playingRef = React.useRef(false);
@@ -133,18 +136,32 @@ export default function MusicPlayer({ chapter = 0 }) {
     }
   };
 
+  const track = trackFor(chapter);
   return (
     <div
+      aria-hidden={hidden}
       style={{
         position: 'absolute',
-        right: 28,
-        top: 'calc(22px + env(safe-area-inset-top) + 44px)',
-        zIndex: 6,
+        left: 'calc(16px + env(safe-area-inset-left))',
+        bottom: 'calc(20px + env(safe-area-inset-bottom))',
+        zIndex: 7,
+        visibility: hidden ? 'hidden' : 'visible',
+        opacity: hidden ? 0 : 1,
+        pointerEvents: hidden ? 'none' : 'auto',
+        transition: 'opacity .3s ease',
       }}
     >
-      <button type="button" style={pill} onClick={toggle} aria-label={playing ? 'Pause music' : 'Play music'}>
+      <button
+        type="button"
+        style={pill}
+        onClick={toggle}
+        tabIndex={hidden ? -1 : 0}
+        title={track.label}
+        aria-label={playing ? `Pause music (${track.label})` : `Play music (${track.label})`}
+      >
         {playing ? EQ : <span style={{ fontSize: 12 }}>▶</span>}
-        ♫ {trackFor(chapter).label}
+        <span aria-hidden="true" style={{ fontSize: 13 }}>♫</span>
+        <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{track.label}</span>
       </button>
     </div>
   );

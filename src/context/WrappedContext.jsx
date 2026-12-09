@@ -1,165 +1,146 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { fetchGlobalData, fetchMemberData } from '@/lib/wrapped-api';
+import { mapMemberData, mapGlobalData } from '@/lib/wrapped-mapper';
 
-// ---------- demo data (mirrors the HTML demo file) ----------
-const community = {
-  msgs: 48230,
-  members: 612,
-  media: 9120,
-  day: '14 March',
-  dayN: 1204,
-  month: 'March',
-  topTopic: 'Django',
-  topTopicCount: 2140,
-  topTopicMore: ['FastAPI', 'AI', 'React'],
-  topMembers: [
-    ['Chidi', 2410],
-    ['Adaora', 1980],
-    ['Tunde', 1890],
-    ['Zainab', 1390],
-    ['Emeka', 1210],
-  ],
+// ---------- empty placeholders (real data loads after phone entry) ----------
+const EMPTY_COMMUNITY = {
+  msgs: 0,
+  members: 0,
+  media: 0,
+  day: '',
+  dayN: 0,
+  month: '',
+  topTopic: null,
+  topTopicCount: null,
+  topTopicMore: [],
+  topMembers: [],
+  links: 0,
+  githubLinks: 0,
+  edited: 0,
+  activeDays: 0,
+  peakHour: null,
+  peakHourLabel: null,
+  loudestMonthInfo: null,
+  loudestDayInfo: null,
+  monthlySeries: [],
+  explosions: [],
+  firstMessage2026: null,
+  groupNames: [],
+  cultural: { topEmojis: [], topSlang: [], topDomains: [], aiModels: [] },
+  hallOfFame: [],
+  top10: [],
 };
 
-const members = [
-  {
-    key: 'ada',
-    name: 'Ada',
-    n: 412,
-    days: 87,
-    months: 9,
-    streak: 12,
-    hour: 23,
-    wd: 'Tuesday',
-    monthly: [21, 0, 96, 44, 0, 52, 38, 0, 61, 47, 33, 20],
-    voice: [
-      ['Media shared', 40],
-      ['Messages of 40+ words', 31],
-      ['Messages with a question mark', 25],
-      ['Messages with a link', 14],
-    ],
-    verb: 'shared media',
-    id: 'Explainer',
-    id2: 'Resource Curator',
-    ev: [
-      [31, 'Messages of 40+ words'],
-      [14, 'Messages with a link'],
-      [9, 'Months active'],
-    ],
-    stand: 'Top 17%',
-    mate: 'Chidi',
-    exch: 64,
-    tl: [
-      ['3 Jan', 'Your first message of the year'],
-      ['14 Mar', 'Featured as Developer of the Week'],
-      ['22 Aug', 'Joined the Django workshop'],
-    ],
-    topTopic: 'Django ORM',
-    discussionStyle: 'Explaining + sharing resources',
-    helpfulness: 41,
-    curiosity: 19,
-    circle: ['Chidi', 'Tunde'],
-    firstMessage: '3 Jan \u2014 "Happy new year, fam!"',
-    lastMessage: '22 Dec \u2014 shared her API docs guide',
-    comeback: 'Back after a quiet May \u2014 returned swinging in June.',
-    biggestDiscussion: 'The Django admin customisation thread \u2014 48 replies',
-    mostSharedResource: 'Real Python tutorials',
-    projectMilestone: 'Open-sourced her API documentation project',
-    summary: 'A patient explainer who turned questions into shared knowledge all year.',
-  },
-  {
-    key: 'tunde',
-    name: 'Tunde',
-    n: 1890,
-    days: 241,
-    months: 12,
-    streak: 31,
-    hour: 2,
-    wd: 'Saturday',
-    monthly: [120, 140, 210, 160, 150, 170, 130, 110, 160, 190, 180, 170],
-    voice: [
-      ['Messages with code', 210],
-      ['Messages of 40+ words', 150],
-      ['Messages with a link', 96],
-      ['Media shared', 64],
-    ],
-    verb: 'shared code',
-    id: 'Builder',
-    id2: null,
-    ev: [
-      [210, 'Messages with code'],
-      [96, 'Messages with a link'],
-      [12, 'Months active'],
-    ],
-    stand: 'Top 1%',
-    mate: 'Adaora',
-    exch: 212,
-    tl: [
-      ['9 Jan', 'Your first message of the year'],
-      ['2 Jun', 'Featured as Developer of the Week'],
-      ['10 Oct', 'Shared a project in Show and tell'],
-    ],
-    topTopic: 'Type hints',
-    discussionStyle: 'Sharing code + debating',
-    helpfulness: 86,
-    curiosity: 31,
-    circle: ['Adaora', 'Chidi'],
-    firstMessage: '9 Jan \u2014 jumped straight into the FastAPI vs Django debate',
-    lastMessage: '30 Dec \u2014 dropped a final async code snippet',
-    comeback: 'Returned after a quiet April \u2014 straight back into shipping.',
-    biggestDiscussion: 'The async/await in FastAPI thread \u2014 112 replies',
-    mostSharedResource: 'asyncio \u2014 official docs',
-    projectMilestone: 'Open-sourced his terminal productivity tool',
-    summary: 'A builder who shipped code, answers and a little healthy debate all year.',
-  },
-  {
-    key: 'kemi',
-    name: 'Kemi',
-    n: 14,
-    days: 6,
-    months: 2,
-    streak: null,
-    hour: null,
-    wd: null,
-    monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 8, 0],
-    voice: [['Messages with a link', 3]],
-    verb: 'shared links',
-    id: 'Steady Presence',
-    id2: null,
-    ev: [
-      [2, 'Months active'],
-      [6, 'Days with a message'],
-    ],
-    stand: null,
-    mate: null,
-    exch: 0,
-    tl: [['21 Oct', 'Your first message of the year']],
-    topTopic: 'Python basics',
-    discussionStyle: 'Asking questions',
-    helpfulness: 4,
-    curiosity: 8,
-    circle: ['Adaora'],
-    firstMessage: '21 Oct \u2014 asked where to start with Python',
-    lastMessage: '20 Nov \u2014 shared her first mini-project link',
-    comeback: null,
-    biggestDiscussion: 'The "where do I start?" thread',
-    mostSharedResource: 'freeCodeCamp \u2014 Python track',
-    projectMilestone: null,
-    summary: 'A steady new presence \u2014 showed up, asked smart questions, and started building.',
-  },
-];
+const EMPTY_MEMBER = {
+  key: 'member',
+  name: '',
+  n: 0,
+  days: 0,
+  months: 0,
+  streak: null,
+  hour: null,
+  wd: null,
+  monthly: Array(12).fill(0),
+  voice: [],
+  verb: '',
+  id: 'Silent Observer',
+  id2: null,
+  ev: [],
+  stand: null,
+  mate: null,
+  exch: 0,
+  tl: [],
+  topTopic: null,
+  discussionStyle: null,
+  helpfulness: null,
+  curiosity: null,
+  circle: [],
+  firstMessage: null,
+  lastMessage: null,
+  comeback: null,
+  biggestDiscussion: null,
+  mostSharedResource: null,
+  projectMilestone: null,
+  summary: null,
+  isNamed: true,
+  daySeries: [],
+  tagline: null,
+  reasons: [],
+  rank: null,
+  totalMembers: null,
+  percentileLabel: null,
+  inTop10: false,
+  nightOwl: null,
+  earlyBird: null,
+  linksShared: 0,
+  githubLinks: 0,
+  mediaShared: 0,
+  editedMessages: 0,
+  chatRevivals: 0,
+  busiestMonth: null,
+  mateInfo: null,
+  top3Full: [],
+  quiz: null,
+  standoutMoments: [],
+  notFound: false,
+  flexStats: null,
+};
 
 // ---------- context ----------
 const WrappedContext = createContext(null);
 
 export function WrappedProvider({ children }) {
-  const [memberKey, setMemberKey] = useState(members[0].key);
-  const currentMember = members.find((m) => m.key === memberKey) || members[0];
+  const [communityState, setCommunityState] = useState(EMPTY_COMMUNITY);
+  const [membersState, setMembersState] = useState([EMPTY_MEMBER]);
+  const [memberKey, setMemberKey] = useState(EMPTY_MEMBER.key);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(null);
+
+  const currentMember = membersState.find((m) => m.key === memberKey) || membersState[0];
+
+  useEffect(() => {
+    const loadReal = async () => {
+      const hash = sessionStorage.getItem('wrapped_hash');
+      if (!hash) {
+        // No phone entered — story page redirects to /wrapp/phone
+        setReady(true);
+        return;
+      }
+      try {
+        setError(null);
+        const [g, memberRaw] = await Promise.all([
+          fetchGlobalData(),
+          fetchMemberData(hash),
+        ]);
+        setCommunityState(mapGlobalData(g));
+        if (memberRaw) {
+          const member = mapMemberData(memberRaw);
+          setMembersState([member]);
+          setMemberKey(member.key);
+        } else {
+          // 404 = Silent Observer fallback (per DATA_SCHEMA)
+          const tagline = g && g.lurker_fallback ? g.lurker_fallback.tagline : null;
+          const member = { ...EMPTY_MEMBER, key: 'lurker', notFound: true, summary: tagline, reasons: (g && g.lurker_fallback && Array.isArray(g.lurker_fallback.reasons)) ? g.lurker_fallback.reasons : [] };
+          setMembersState([member]);
+          setMemberKey(member.key);
+        }
+      } catch (err) {
+        console.error('wrapped load failed', err);
+        setError(String(err));
+        setMembersState([EMPTY_MEMBER]);
+        setMemberKey(EMPTY_MEMBER.key);
+      } finally {
+        setReady(true);
+      }
+    };
+    loadReal();
+  }, []);
 
   return (
     <WrappedContext.Provider
-      value={{ community, members, currentMember, setMemberKey }}
+      value={{ community: communityState, members: membersState, currentMember, setMemberKey, ready, error }}
     >
       {children}
     </WrappedContext.Provider>

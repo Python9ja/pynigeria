@@ -8,7 +8,7 @@ import "../poster.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--dotw-font" });
 
-// Put your logo in /public and set this, e.g. "/python9ja-logo.png". null = built-in placeholder.
+// Put your logo in /public and set this, e.g. "/your-logo.png". null = built-in placeholder.
 const LOGO_SRC = null;
 
 const ICONS = {

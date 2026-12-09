@@ -99,6 +99,8 @@ export default function Home() {
       <div className="fixed inset-0 scanline z-[100] opacity-20 pointer-events-none" />
    
       <main style={{ paddingTop: "3rem" }}>
+        {/* Phone entry link for wrapped recap */}
+        <Link href="/wrapp/phone" style={{ display:"inline-block", padding:"0.75rem 1.5rem", background:"#19C968", color:"#0A0A0A", borderRadius:8, marginBottom:8, fontWeight:700 }}>Get my Wrapped</Link>
         {/* ── HERO ── */}
         <section style={{ minHeight: 800, display: "flex", alignItems: "center", padding: "2rem 1.5rem", maxWidth: 1440, margin: "0 auto" }}>
           <div className="hero-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3rem", alignItems: "flex-start", width: "100%" }}>
