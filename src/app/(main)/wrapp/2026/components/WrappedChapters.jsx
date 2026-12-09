@@ -1115,27 +1115,18 @@ function YearCalendar({ days }) {
 
 // ---------- summary card download (PNG via canvas) ----------
 let flexNameOverride = '';
+let flexDesign = 'classic';
+let flexAvatar = null;
 
-function drawSummaryCard({ displayName, archetype, stats, msgs }) {
+function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classic', avatar = null, community = null, yoy = null, personal = null }) {
   const W = 1080, H = 1920;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
-
-  const bg = x.createLinearGradient(0, 0, W * 0.6, H);
-  bg.addColorStop(0, '#06281F'); bg.addColorStop(0.55, '#04150F'); bg.addColorStop(1, '#0A0A0A');
-  x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(W * 0.85, H * 0.12, 40, W * 0.85, H * 0.12, 760);
-  glow.addColorStop(0, 'rgba(25,201,104,0.55)'); glow.addColorStop(1, 'rgba(25,201,104,0)');
-  x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  const glow2 = x.createRadialGradient(W * 0.05, H * 0.95, 40, W * 0.05, H * 0.95, 700);
-  glow2.addColorStop(0, 'rgba(223,255,58,0.30)'); glow2.addColorStop(1, 'rgba(223,255,58,0)');
-  x.fillStyle = glow2; x.fillRect(0, 0, W, H);
-
-  x.font = '800 520px Inter, sans-serif';
-  x.strokeStyle = 'rgba(255,255,255,0.13)'; x.lineWidth = 2;
-  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  x.strokeText('26', W - 430, H - 260);
+  const name = (displayName || 'Your name').trim() || 'Your name';
+  const arch = `The ${archetype || ''}`.trim();
+  const list = (stats && stats.length ? stats : []).slice(0, 4);
+  const LIME = '#DFFF3A', MUT = '#9DBBAE';
 
   const fitFont = (weight, start, text, maxW) => {
     let size = start;
@@ -1143,47 +1134,167 @@ function drawSummaryCard({ displayName, archetype, stats, msgs }) {
     while (x.measureText(text).width > maxW && size > 40) { size -= 8; x.font = `${weight} ${size}px Inter, sans-serif`; }
     return size;
   };
+  const rr = (px, py, w, h, r) => {
+    x.beginPath();
+    x.moveTo(px + r, py);
+    x.arcTo(px + w, py, px + w, py + h, r);
+    x.arcTo(px + w, py + h, px, py + h, r);
+    x.arcTo(px, py + h, px, py, r);
+    x.arcTo(px, py, px + w, py, r);
+    x.closePath();
+  };
+  const initials = () => {
+    const parts = name.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '26';
+  };
+  const drawAvatar = (cx, cy, r) => {
+    x.save();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    if (avatar && avatar.complete && avatar.naturalWidth) {
+      x.clip();
+      const iw = avatar.naturalWidth, ih = avatar.naturalHeight;
+      const sc = Math.max((r * 2) / iw, (r * 2) / ih);
+      const dw = iw * sc, dh = ih * sc;
+      x.drawImage(avatar, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      x.fillStyle = 'rgba(223,255,58,0.14)';
+      x.fill();
+      x.fillStyle = LIME;
+      x.font = `800 ${Math.round(r * 0.66)}px Inter, sans-serif`;
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(initials(), cx, cy + 4);
+      x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    }
+    x.restore();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.strokeStyle = LIME; x.lineWidth = 6; x.stroke();
+  };
+  const paintBg = (top, mid, bot, glowCol) => {
+    const bg = x.createLinearGradient(0, 0, W * 0.6, H);
+    bg.addColorStop(0, top); bg.addColorStop(0.55, mid); bg.addColorStop(1, bot);
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W * 0.85, H * 0.12, 40, W * 0.85, H * 0.12, 760);
+    glow.addColorStop(0, glowCol); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    const glow2 = x.createRadialGradient(W * 0.05, H * 0.95, 40, W * 0.05, H * 0.95, 700);
+    glow2.addColorStop(0, 'rgba(223,255,58,0.30)'); glow2.addColorStop(1, 'rgba(223,255,58,0)');
+    x.fillStyle = glow2; x.fillRect(0, 0, W, H);
+    x.font = '800 520px Inter, sans-serif';
+    x.strokeStyle = 'rgba(255,255,255,0.13)'; x.lineWidth = 2;
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.strokeText('26', W - 430, H - 260);
+  };
+  const statGrid = (x0, y0, colW, rowH, center) => {
+    list.forEach((st, idx) => {
+      const cellX = x0 + (idx % 2) * colW;
+      const tx = center ? cellX + colW / 2 : cellX;
+      const rowY = y0 + Math.floor(idx / 2) * rowH;
+      const val = String(st[0] ?? '—');
+      x.textAlign = center ? 'center' : 'left';
+      fitFont(800, 80, val, colW - 40);
+      x.fillStyle = '#FFFFFF';
+      x.fillText(val, tx, rowY);
+      x.font = '600 30px Inter, sans-serif';
+      x.fillStyle = MUT;
+      x.fillText(String(st[1] || '').toUpperCase(), tx, rowY + 52);
+      x.textAlign = 'left';
+    });
+  };
 
-  x.fillStyle = '#9DBBAE';
-  x.font = '500 34px Inter, sans-serif';
-  try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
-  x.fillText('MY PYTHON 9JA 2026', 90, 215);
-  try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-
-  const name = (displayName || 'Your name').trim() || 'Your name';
-  fitFont(800, 170, name, 900);
-  x.fillStyle = '#FFFFFF';
-  x.fillText(name, 90, 460);
-
-  const arch = `The ${archetype || ''}`.trim();
-  fitFont(800, 68, arch, 900);
-  x.fillStyle = '#DFFF3A';
-  x.fillText(arch, 90, 580);
-
-  x.fillStyle = 'rgba(255,255,255,0.18)';
-  x.fillRect(90, 660, 900, 3);
-
-  const list = (stats && stats.length ? stats : []).slice(0, 4);
-  list.forEach((st, idx) => {
-    const colX = 90 + (idx % 2) * 460;
-    const rowY = 830 + Math.floor(idx / 2) * 240;
-    const val = String(st[0] ?? '—');
-    fitFont(800, 80, val, 400);
+  if (design === 'community') {
+    paintBg('#052E22', '#04150F', '#0A0A0A', 'rgba(223,255,58,0.45)');
+    x.textAlign = 'center';
+    x.fillStyle = LIME;
+    x.font = '700 36px Inter, sans-serif';
+    try { x.letterSpacing = '8px'; } catch (e) { /* older canvas */ }
+    x.fillText('PYTHON 9JA COMMUNITY', W / 2, 190);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+    fitFont(800, 110, '2026 WRAPPED', 920);
     x.fillStyle = '#FFFFFF';
-    x.fillText(val, colX, rowY);
-    x.font = '600 30px Inter, sans-serif';
-    x.fillStyle = '#9DBBAE';
-    x.fillText(String(st[1] || '').toUpperCase(), colX, rowY + 52);
-  });
-
-  x.font = '500 32px Inter, sans-serif';
-  x.fillStyle = '#9DBBAE';
-  x.fillText(`Python 9ja in 2026 · ${fmt(msgs || 0)} messages`, 90, H - 110);
-  x.textAlign = 'right';
-  x.font = '700 30px Inter, sans-serif';
-  x.fillStyle = '#19C968';
-  x.fillText('PYTHON 9JA', W - 90, H - 110);
-  x.textAlign = 'left';
+    x.fillText('2026 WRAPPED', W / 2, 325);
+    drawAvatar(W / 2, 600, 175);
+    fitFont(800, 104, name, 920);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(name, W / 2, 920);
+    x.font = '700 46px Inter, sans-serif';
+    const pw = x.measureText(arch).width + 80;
+    rr(W / 2 - pw / 2, 965, pw, 92, 46);
+    x.fillStyle = LIME; x.fill();
+    x.fillStyle = '#0A0A0A'; x.textBaseline = 'middle';
+    x.fillText(arch, W / 2, 1014);
+    x.textBaseline = 'alphabetic';
+    statGrid(120, 1245, 420, 230, true);
+    x.fillStyle = 'rgba(255,255,255,0.18)';
+    x.fillRect(90, 1710, 900, 3);
+    x.font = '600 36px Inter, sans-serif';
+    x.fillStyle = MUT;
+    const cm = community && community.msgs ? community.msgs : msgs;
+    const cn = community && community.members ? community.members : null;
+    x.fillText(`One of ${cn ? fmt(cn) + ' active members · ' : ''}${fmt(cm || 0)} community messages`, W / 2, 1795);
+    x.textAlign = 'left';
+  } else if (design === 'poster') {
+    paintBg('#03130D', '#020A07', '#000000', 'rgba(25,201,104,0.5)');
+    x.fillStyle = LIME;
+    x.font = '700 36px Inter, sans-serif';
+    try { x.letterSpacing = '8px'; } catch (e) { /* older canvas */ }
+    x.fillText('PYTHON 9JA · 2026', 90, 200);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+    const bigArch = arch.toUpperCase();
+    fitFont(800, 200, bigArch, 920);
+    x.fillStyle = LIME;
+    x.fillText(bigArch, 90, 420);
+    const first = list[0] || ['—', ''];
+    fitFont(800, 330, String(first[0]), 920);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(String(first[0]), 90, 820);
+    x.font = '600 40px Inter, sans-serif';
+    x.fillStyle = MUT;
+    x.fillText(String(first[1] || '').toUpperCase(), 90, 895);
+    if (yoy && yoy.messages > 0 && typeof personal === 'number') {
+      const pctv = Math.round(((personal - yoy.messages) / yoy.messages) * 100);
+      const chip = `${fmt(yoy.messages)} in 2025 → ${fmt(personal)} in 2026 (${pctv >= 0 ? '+' : ''}${pctv}%)`;
+      x.font = '700 44px Inter, sans-serif';
+      const cw = x.measureText(chip).width + 64;
+      rr(90, 980, cw, 96, 48);
+      x.fillStyle = 'rgba(223,255,58,0.12)'; x.fill();
+      x.strokeStyle = LIME; x.lineWidth = 3; x.stroke();
+      x.fillStyle = LIME; x.textBaseline = 'middle';
+      x.fillText(chip, 122, 1032);
+      x.textBaseline = 'alphabetic';
+    }
+    drawAvatar(W - 290, H - 540, 195);
+    fitFont(800, 118, name, 640);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(name, 90, H - 330);
+    x.font = '500 36px Inter, sans-serif';
+    x.fillStyle = MUT;
+    x.fillText(`Python 9ja 2026 · ${fmt(msgs || 0)} community messages`, 90, H - 255);
+  } else {
+    paintBg('#06281F', '#04150F', '#0A0A0A', 'rgba(25,201,104,0.55)');
+    drawAvatar(W - 215, 330, 108);
+    x.fillStyle = MUT;
+    x.font = '500 34px Inter, sans-serif';
+    try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
+    x.fillText('MY PYTHON 9JA 2026', 90, 215);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+    fitFont(800, 170, name, 640);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(name, 90, 460);
+    fitFont(800, 68, arch, 900);
+    x.fillStyle = LIME;
+    x.fillText(arch, 90, 580);
+    x.fillStyle = 'rgba(255,255,255,0.18)';
+    x.fillRect(90, 660, 900, 3);
+    statGrid(90, 830, 460, 240, false);
+    x.font = '500 32px Inter, sans-serif';
+    x.fillStyle = MUT;
+    x.fillText(`Python 9ja in 2026 · ${fmt(msgs || 0)} messages`, 90, H - 110);
+    x.textAlign = 'right';
+    x.font = '700 30px Inter, sans-serif';
+    x.fillStyle = '#19C968';
+    x.fillText('PYTHON 9JA', W - 90, H - 110);
+    x.textAlign = 'left';
+  }
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'member';
   c.toBlob((blob) => {
@@ -1191,7 +1302,7 @@ function drawSummaryCard({ displayName, archetype, stats, msgs }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `python9ja-2026-${slug}.png`;
+    a.download = `python9ja-2026-${slug}-${design}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1205,6 +1316,25 @@ function FlexCard({ member, community, stats }) {
   const [showName, setShowName] = React.useState(false);
   const needsName = member.isNamed === false;
   const displayName = needsName ? (name.trim() || 'Your name') : member.name;
+  const [design, setDesign] = React.useState(flexDesign || 'classic');
+  const [avatarImg, setAvatarImg] = React.useState(flexAvatar);
+  const [avatarUrl, setAvatarUrl] = React.useState('');
+  const fileRef = React.useRef(null);
+  const pickDesign = (id) => { setDesign(id); flexDesign = id; };
+  const onPhoto = (file) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { setAvatarImg(img); flexAvatar = img; setAvatarUrl(url); };
+    img.src = url;
+  };
+  const chipStyle = (active) => ({
+    flex: 1, padding: '11px 10px', borderRadius: '12px', cursor: 'pointer', pointerEvents: 'auto',
+    border: `1.5px solid ${active ? '#DFFF3A' : '#2A3A26'}`,
+    background: active ? '#DFFF3A' : '#131A12',
+    color: active ? '#0A0A0A' : '#F2F5F0',
+    font: '800 14px Inter, sans-serif',
+  });
   return (
     <>
       <p className="k r" style={{ '--d': '.1s' }}>Your 2026, summed up.</p>
@@ -1279,11 +1409,38 @@ function FlexCard({ member, community, stats }) {
           </div>
         </div>
       )}
+        <div className="r" style={{ '--d': '.5s', marginTop: '18px', textAlign: 'left' }}>
+          <p style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', opacity: 0.8, marginBottom: '8px' }}>CARD DESIGN</p>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {[['classic', 'Classic'], ['community', 'Community'], ['poster', 'Poster']].map(([id, label]) => (
+              <button key={id} type="button" style={chipStyle(design === id)} onClick={(e) => { e.stopPropagation(); pickDesign(id); }}>{label}</button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); if (fileRef.current) fileRef.current.click(); }}
+            style={{ marginTop: '10px', width: '100%', padding: '12px 16px', borderRadius: '12px', border: '1.5px solid #2A3A26', background: '#131A12', color: '#F2F5F0', font: '700 15px Inter, sans-serif', cursor: 'pointer', pointerEvents: 'auto' }}
+          >
+            {avatarUrl ? (
+              <span><img src={avatarUrl} alt="" style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover', verticalAlign: 'middle', marginRight: '8px' }} />Change profile photo</span>
+            ) : (
+              '📷 Add profile photo (optional)'
+            )}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={(e) => { onPhoto(e.target.files && e.target.files[0]); e.target.value = ''; }}
+          />
+          <p style={{ fontSize: '12px', opacity: 0.65, marginTop: '8px' }}>Your photo stays on your device — it is drawn into the downloaded card only.</p>
+        </div>
         <button
           type="button"
           className="r"
           style={{ '--d': '.55s', marginTop: '16px', width: '100%', padding: '15px 20px', borderRadius: '14px', border: 0, background: '#DFFF3A', color: '#0A0A0A', font: '800 16px Inter, sans-serif', cursor: 'pointer', pointerEvents: 'auto' }}
-          onClick={() => drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs })}
+          onClick={() => drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs, design, avatar: avatarImg, community, yoy: member.yoy, personal: member.n })}
         >
           ⬇ Download summary image
         </button>
@@ -1322,7 +1479,7 @@ export function WrappedChapters() {
     const stats = currentMember.flexStats && currentMember.flexStats.length
       ? currentMember.flexStats
       : [[fmt(currentMember.n), 'messages'], [fmt(currentMember.days), 'active days'], [currentMember.id || '—', 'archetype']];
-    drawSummaryCard({ displayName: name, archetype: currentMember.id, stats, msgs: community.msgs });
+    drawSummaryCard({ displayName: name, archetype: currentMember.id, stats, msgs: community.msgs, design: flexDesign, avatar: flexAvatar, community, yoy: currentMember.yoy, personal: currentMember.n });
   }, [currentMember, community]);
 
   const onTryAnother = React.useCallback(() => {
