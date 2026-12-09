@@ -310,28 +310,38 @@ function buildBeats(p, community, cb) {
     add(0, 'green', (
       <>
         <p className="k r" style={{ '--d': '.1s' }}>And last year?</p>
-        <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>2025 set the pace.</h2>
-        <div className="row r" style={{ '--d': '.35s' }}>
-          <span className="n">25</span>
-          <span className="t">Messages last year</span>
-          <span className="v"><Counter value={lyC.totalMessages || 0} /></span>
+        <h2 className="ln r" style={{ fontSize: '36px', margin: '0', '--d': '.2s' }}>2025 set the pace.</h2>
+        <div className="r" style={{ '--d': '.35s', display: 'flex', gap: '12px', marginTop: '26px', alignItems: 'stretch' }}>
+          <div className="tile" style={{ flex: 1, textAlign: 'center' }}>
+            <b>2025</b>
+            <span style={{ fontSize: '30px', fontWeight: 800, color: '#DFFF3A' }}><Counter value={lyC.totalMessages || 0} /></span>
+            <em style={{ fontStyle: 'normal', fontSize: '12px', opacity: 0.75 }}>messages</em>
+          </div>
+          <div style={{ alignSelf: 'center', fontWeight: 900, fontSize: '18px', opacity: 0.6 }}>VS</div>
+          <div className="tile" style={{ flex: 1, textAlign: 'center' }}>
+            <b>2026</b>
+            <span style={{ fontSize: '30px', fontWeight: 800, color: '#DFFF3A' }}><Counter value={community.msgs || 0} /></span>
+            <em style={{ fontStyle: 'normal', fontSize: '12px', opacity: 0.75 }}>messages</em>
+          </div>
         </div>
-        <div className="row r" style={{ '--d': '.5s' }}>
-          <span className="n">26</span>
-          <span className="t">Messages this year</span>
-          <span className="v"><Counter value={community.msgs || 0} /></span>
-        </div>
-        <div className="row r" style={{ '--d': '.65s' }}>
+        <div className="row r" style={{ '--d': '.55s', marginTop: '18px' }}>
           <span className="n">&#9733;</span>
           <span className="t">Active members · {fmt(lyC.activeMembers || 0)} &rarr; {fmt(community.members || 0)}</span>
           <span className="v">{dMembC !== null ? `${dMembC >= 0 ? '+' : ''}${dMembC}%` : ''}</span>
         </div>
+        {lyC.busiestDay && community.day && (
+          <div className="row r" style={{ '--d': '.68s' }}>
+            <span className="n">&#9733;</span>
+            <span className="t">Busiest day · {lyC.busiestDay} &rarr; {community.day}</span>
+            <span className="v"></span>
+          </div>
+        )}
         {dMsgsC !== null && (
-          <p className="r" style={{ '--d': '.8s', fontWeight: 700 }}>
-            {dMsgsC >= 0 ? `+${dMsgsC}% more messages than last year.` : `${dMsgsC}% vs last year — fewer, but mighty.`}
+          <p className="r" style={{ '--d': '.82s', marginTop: '20px' }}>
+            <span className="pill lime">{dMsgsC >= 0 ? `+${dMsgsC}%` : `${dMsgsC}%`}</span>{' '}
+            <span style={{ fontWeight: 700 }}>{dMsgsC >= 0 ? 'more messages than last year. The group keeps growing.' : 'vs last year — different year, same family.'}</span>
           </p>
         )}
-        {lyC.busiestDay && <p className="sf r" style={{ '--d': '.95s' }}>Busiest day of 2025: {lyC.busiestDay}.</p>}
       </>
     ));
   }
@@ -731,20 +741,6 @@ function buildBeats(p, community, cb) {
       </>
     ));
   }
-
-  // Year at a glance (month, day, hour, streak)
-  add(3, 'night', (
-    <>
-      <p className="k r" style={{ '--d': '.1s' }}>Your year at a glance.</p>
-      <div className="tiles">
-        <div className="tile r p" style={{ '--d': '.2s' }}><b>Active month</b><span>{MF[pk]}</span></div>
-        <div className="tile r" style={{ '--d': '.26s' }}><b>Busiest day</b><span>{p.wd || '\u2013'}</span></div>
-        <div className="tile r" style={{ '--d': '.32s' }}><b>Peak hour</b><span>{p.hour !== null ? hr(p.hour) : '\u2013'}</span></div>
-        <div className="tile r p" style={{ '--d': '.38s' }}><b>Longest streak</b><span>{p.streak ? `${p.streak}d` : '\u2013'}</span></div>
-      </div>
-      <p className="sf r" style={{ '--d': '.5s' }}>The rhythm of your 2026.</p>
-    </>
-  ));
 
   // Comeback moment
   if (p.comeback) {
@@ -1206,6 +1202,7 @@ function drawSummaryCard({ displayName, archetype, stats, msgs }) {
 // ---------- flex card (finale) ----------
 function FlexCard({ member, community, stats }) {
   const [name, setName] = React.useState(member.name || '');
+  const [showName, setShowName] = React.useState(false);
   const needsName = member.isNamed === false;
   const displayName = needsName ? (name.trim() || 'Your name') : member.name;
   return (
@@ -1228,19 +1225,58 @@ function FlexCard({ member, community, stats }) {
       </div>
       {needsName && (
         <div className="r" style={{ '--d': '.55s', marginTop: '18px', textAlign: 'left' }}>
-          <label htmlFor="flex-name" style={{ display: 'block', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', opacity: 0.8, marginBottom: '8px' }}>
-            ADD YOUR NAME FOR THIS CARD
-          </label>
-          <input
-            id="flex-name"
-            value={name}
-            onChange={(e) => { setName(e.target.value); flexNameOverride = e.target.value; }}
-            placeholder="Type your name"
-            style={{
-              width: '100%', padding: '13px 15px', borderRadius: '12px', border: '1.5px solid #2A3A26',
-              background: '#131A12', color: '#F2F5F0', fontSize: '16px', fontWeight: 600, outline: 'none',
-            }}
-          />
+          <button
+            type="button"
+            className="pill lime"
+            style={{ '--d': '0s' }}
+            onClick={(e) => { e.stopPropagation(); setShowName(true); }}
+          >
+            \u270e Add your name to this card
+          </button>
+          <p className="sf r" style={{ fontSize: '13px', marginTop: '10px', '--d': '0s' }}>
+            No name on your number yet? Put one on the card before downloading.
+          </p>
+        </div>
+      )}
+      {needsName && showName && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(5,8,5,0.78)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', pointerEvents: 'auto' }}
+          onClick={() => setShowName(false)}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+        >
+          <div
+            style={{ width: '100%', maxWidth: '360px', background: '#131A12', border: '1.5px solid #2A3A26', borderRadius: '18px', padding: '22px', pointerEvents: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+          >
+            <label htmlFor="flex-name" style={{ display: 'block', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', opacity: 0.8, marginBottom: '8px' }}>
+              YOUR NAME ON THE CARD
+            </label>
+            <input
+              id="flex-name"
+              autoFocus
+              value={name}
+              onChange={(e) => { setName(e.target.value); flexNameOverride = e.target.value; }}
+              placeholder="Type your name"
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              style={{
+                width: '100%', padding: '13px 15px', borderRadius: '12px', border: '1.5px solid #2A3A26',
+                background: '#131A12', color: '#F2F5F0', fontSize: '16px', fontWeight: 600, outline: 'none', pointerEvents: 'auto',
+              }}
+            />
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setShowName(false); }}
+              style={{ marginTop: '14px', width: '100%', padding: '13px 20px', borderRadius: '12px', border: 0, background: '#DFFF3A', color: '#0A0A0A', font: '800 15px Inter, sans-serif', cursor: 'pointer', pointerEvents: 'auto' }}
+            >
+              Done
+            </button>
+          </div>
         </div>
       )}
         <button
@@ -1304,6 +1340,7 @@ export function WrappedChapters() {
 
   React.useEffect(() => {
     const onKey = (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
     };
