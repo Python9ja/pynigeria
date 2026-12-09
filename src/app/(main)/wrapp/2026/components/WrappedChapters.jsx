@@ -306,41 +306,50 @@ function buildBeats(p, community, cb) {
   if (community.lastYear) {
     const lyC = community.lastYear;
     const dMsgsC = lyC.totalMessages > 0 ? Math.round(((community.msgs - lyC.totalMessages) / lyC.totalMessages) * 100) : null;
-    const dMembC = lyC.activeMembers > 0 ? Math.round(((community.members - lyC.activeMembers) / lyC.activeMembers) * 100) : null;
-    add(0, 'green', (
+    const MUT2 = '#9DBBAE', LIME2 = '#DFFF3A';
+    const half = (year, total, members, hot) => (
+      <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+        <p style={{ margin: 0, fontSize: '12px', fontWeight: 800, letterSpacing: '0.16em', color: MUT2 }}>{year}</p>
+        <p style={{ margin: '8px 0 0', fontSize: 'clamp(30px, 9vw, 44px)', fontWeight: 800, lineHeight: 1, color: hot ? LIME2 : '#FFFFFF' }}>
+          <Counter value={total || 0} />
+        </p>
+        <p style={{ margin: '5px 0 0', fontSize: '11px', fontWeight: 600, letterSpacing: '0.12em', opacity: 0.7 }}>MESSAGES</p>
+        <div style={{ height: '1px', background: 'rgba(255,255,255,0.14)', margin: '15px 20px 13px' }} />
+        <p style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#FFFFFF' }}>{fmt(members || 0)}</p>
+        <p style={{ margin: '2px 0 0', fontSize: '10px', fontWeight: 600, letterSpacing: '0.12em', opacity: 0.7 }}>ACTIVE MEMBERS</p>
+      </div>
+    );
+    add(0, 'night', (
       <>
-        <p className="k r" style={{ '--d': '.1s' }}>And last year?</p>
-        <h2 className="ln r" style={{ fontSize: '36px', margin: '0', '--d': '.2s' }}>2025 set the pace.</h2>
-        <div className="r" style={{ '--d': '.35s', display: 'flex', gap: '12px', marginTop: '26px', alignItems: 'stretch' }}>
-          <div className="tile" style={{ flex: 1, textAlign: 'center' }}>
-            <b>2025</b>
-            <span style={{ fontSize: '30px', fontWeight: 800, color: '#DFFF3A' }}><Counter value={lyC.totalMessages || 0} /></span>
-            <em style={{ fontStyle: 'normal', fontSize: '12px', opacity: 0.75 }}>messages</em>
-          </div>
-          <div style={{ alignSelf: 'center', fontWeight: 900, fontSize: '18px', opacity: 0.6 }}>VS</div>
-          <div className="tile" style={{ flex: 1, textAlign: 'center' }}>
-            <b>2026</b>
-            <span style={{ fontSize: '30px', fontWeight: 800, color: '#DFFF3A' }}><Counter value={community.msgs || 0} /></span>
-            <em style={{ fontStyle: 'normal', fontSize: '12px', opacity: 0.75 }}>messages</em>
-          </div>
+        <div className="r" style={{ '--d': '.1s', textAlign: 'center' }}>
+          <span className="pill lime">Year on year</span>
         </div>
-        <div className="row r" style={{ '--d': '.55s', marginTop: '18px' }}>
-          <span className="n">&#9733;</span>
-          <span className="t">Active members · {fmt(lyC.activeMembers || 0)} &rarr; {fmt(community.members || 0)}</span>
-          <span className="v">{dMembC !== null ? `${dMembC >= 0 ? '+' : ''}${dMembC}%` : ''}</span>
+        <h2 className="ln r" style={{ fontSize: '38px', margin: '18px 0 0', textAlign: 'center', '--d': '.22s' }}>2025 set the pace.</h2>
+        <p className="sf r" style={{ textAlign: 'center', marginTop: '8px', '--d': '.32s' }}>Same community, one year apart.</p>
+        <div
+          className="r"
+          style={{ '--d': '.48s', marginTop: '24px', background: 'rgba(255,255,255,0.045)', border: '1.5px solid rgba(223,255,58,0.28)', borderRadius: '24px', padding: '24px 14px', display: 'flex', alignItems: 'center', gap: '6px' }}
+        >
+          {half('2025', lyC.totalMessages, lyC.activeMembers, false)}
+          <div
+            style={{ flexShrink: 0, width: '54px', height: '54px', borderRadius: '50%', background: LIME2, color: '#0A0A0A', fontWeight: 900, fontSize: '17px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 5px rgba(223,255,58,0.18)' }}
+          >
+            VS
+          </div>
+          {half('2026', community.msgs, community.members, true)}
         </div>
         {lyC.busiestDay && community.day && (
-          <div className="row r" style={{ '--d': '.68s' }}>
-            <span className="n">&#9733;</span>
-            <span className="t">Busiest day · {lyC.busiestDay} &rarr; {community.day}</span>
-            <span className="v"></span>
-          </div>
+          <p className="sf r" style={{ '--d': '.68s', textAlign: 'center', marginTop: '18px', fontSize: '15px' }}>
+            &#128197; Busiest day — <b>2025:</b> {lyC.busiestDay} &nbsp;&rarr;&nbsp; <b>2026:</b> {community.day}
+          </p>
         )}
         {dMsgsC !== null && (
-          <p className="r" style={{ '--d': '.82s', marginTop: '20px' }}>
-            <span className="pill lime">{dMsgsC >= 0 ? `+${dMsgsC}%` : `${dMsgsC}%`}</span>{' '}
-            <span style={{ fontWeight: 700 }}>{dMsgsC >= 0 ? 'more messages than last year. The group keeps growing.' : 'vs last year — different year, same family.'}</span>
-          </p>
+          <div className="r" style={{ '--d': '.85s', textAlign: 'center', marginTop: '20px' }}>
+            <span className="pill lime" style={{ fontSize: '20px', padding: '10px 24px' }}>{dMsgsC >= 0 ? `+${dMsgsC}%` : `${dMsgsC}%`}</span>
+            <p className="sf r" style={{ '--d': '1s', marginTop: '12px' }}>
+              {dMsgsC >= 0 ? 'more messages year on year. The group keeps growing.' : 'vs last year — different year, same family.'}
+            </p>
+          </div>
         )}
       </>
     ));
