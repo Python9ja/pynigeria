@@ -16,7 +16,7 @@ const pill = {
   border: 0,
   borderRadius: 99,
   padding: '9px 12px',
-  font: '500 12px Inter, sans-serif',
+  font: '600 12px var(--font-sans)',
   background: 'var(--btn)',
   color: 'var(--bf)',
   cursor: 'pointer',

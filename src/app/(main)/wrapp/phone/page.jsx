@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { phoneToHash } from '@/lib/wrapped-api';
+import '../2026/wrapped.css';
 
 const COUNTRIES = [
   { code: '+234', name: 'Nigeria', flag: '🇳🇬', placeholder: '803 123 4567' },
@@ -11,7 +12,7 @@ const COUNTRIES = [
   { code: '+254', name: 'Kenya', flag: '🇰🇪', placeholder: '712 345 678' },
   { code: '+256', name: 'Uganda', flag: '🇺🇬', placeholder: '772 123 456' },
   { code: '+44', name: 'United Kingdom', flag: '🇬🇧', placeholder: '7400 123456' },
-  { code: '+1', name: 'United States', flag: '🇺🇸', placeholder: '415 555 0132' },
+  { code: '+1', name: 'United States / Canada', flag: '🇺🇸', placeholder: '415 555 0132' },
 ];
 
 export default function PhoneEntry() {
@@ -24,7 +25,12 @@ export default function PhoneEntry() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const local = phone.replace(/\s+/g, '').replace(/^0+/, '');
+    const dialDigits = country.code.replace(/\D/g, '');
+    let local = phone.replace(/\D/g, '');
+    if (local.startsWith(dialDigits) && local.length >= dialDigits.length + 8) {
+      local = local.slice(dialDigits.length);
+    }
+    local = local.replace(/^0+/, '');
     if (local.length < 8) {
       setError('Please enter a valid phone number (at least 8 digits after the country code).');
       return;
@@ -44,6 +50,7 @@ export default function PhoneEntry() {
 
   return (
     <section
+      className="aura"
       style={{
         minHeight: '100dvh',
         display: 'flex',
@@ -51,25 +58,25 @@ export default function PhoneEntry() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px 20px 40px',
-        background:
-          'radial-gradient(720px 420px at 50% -80px, rgba(25,201,104,0.22), transparent 60%), radial-gradient(560px 380px at 85% 110%, rgba(25,201,104,0.12), transparent 60%), #070907',
-        color: '#F2F5F0',
+        color: '#FFFFFF',
+        fontFamily: 'var(--font-sans)',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
+      <div className="grain" aria-hidden="true" />
       <span
         aria-hidden="true"
         style={{
           position: 'absolute',
-          right: '-12px',
+          right: '-16px',
           top: '8px',
-          fontSize: '220px',
-          lineHeight: 1,
-          fontWeight: 900,
-          letterSpacing: '-0.06em',
-          color: 'transparent',
-          WebkitTextStroke: '1.5px rgba(242,245,240,0.07)',
+          fontFamily: 'var(--font-display)',
+          fontSize: '240px',
+          lineHeight: 0.9,
+          fontWeight: 800,
+          letterSpacing: '-0.04em',
+          color: 'rgba(255,255,255,0.06)',
           pointerEvents: 'none',
           userSelect: 'none',
         }}
@@ -77,57 +84,56 @@ export default function PhoneEntry() {
         26
       </span>
 
-      <div style={{ width: '100%', maxWidth: '440px', position: 'relative' }}>
+      <div style={{ width: '100%', maxWidth: '430px', position: 'relative', zIndex: 1 }}>
         <p
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            border: '1px solid rgba(142,255,113,0.45)',
-            background: 'rgba(25,201,104,0.08)',
+            border: '1.5px solid rgba(223,255,58,0.45)',
+            background: 'rgba(6,40,31,0.55)',
             borderRadius: '999px',
             padding: '6px 14px',
             fontSize: '11px',
-            letterSpacing: '0.18em',
+            letterSpacing: '0.16em',
             fontWeight: 700,
-            color: '#8EFF71',
+            color: 'var(--lime)',
             margin: '0 0 22px',
           }}
         >
-          🐍 PYTHON 9JA · 2026 WRAPPED
+          PYTHON 9JA · 2026 WRAPPED
         </p>
 
         <h1
           style={{
-            fontSize: 'clamp(44px, 10vw, 64px)',
-            lineHeight: 0.98,
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(44px, 11vw, 62px)',
+            lineHeight: 0.96,
             letterSpacing: '-0.03em',
-            fontWeight: 900,
+            fontWeight: 800,
             margin: '0 0 14px',
           }}
         >
           Your year,
           <br />
-          in <span style={{ color: '#19C968' }}>beats.</span>
+          in <span style={{ color: 'var(--lime)' }}>beats.</span>
         </h1>
 
-        <p style={{ fontSize: '16px', lineHeight: 1.6, color: 'rgba(242,245,240,0.72)', margin: '0 0 28px', maxWidth: '380px' }}>
-          Enter the WhatsApp number you used in Python 9ja and we&rsquo;ll load your
-          personal 2026 story — messages, streaks, chat mate and all.
+        <p style={{ fontSize: '16px', lineHeight: 1.55, color: 'rgba(255,255,255,0.8)', margin: '0 0 26px', maxWidth: '370px' }}>
+          Enter the WhatsApp number you used in Python 9ja to open your 2026 story — messages, streaks, chat mate and all.
         </p>
 
         <form
           onSubmit={handleSubmit}
           style={{
-            background: '#0E120E',
-            border: '1px solid #22301F',
-            borderTop: '4px solid #19C968',
-            borderRadius: '20px',
-            padding: '26px 22px 22px',
-            boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+            background: 'rgba(4, 26, 20, 0.86)',
+            border: '1px solid rgba(223,255,58,0.22)',
+            borderRadius: '18px',
+            padding: '24px 20px 20px',
+            boxShadow: '0 24px 56px rgba(0,0,0,0.42)',
           }}
         >
-          <label htmlFor="country" style={{ display: 'block', fontSize: '11px', letterSpacing: '0.16em', fontWeight: 700, color: 'rgba(242,245,240,0.6)', marginBottom: '8px' }}>
+          <label htmlFor="country" style={{ display: 'block', fontSize: '11px', letterSpacing: '0.14em', fontWeight: 700, color: 'var(--mute)', marginBottom: '8px' }}>
             COUNTRY
           </label>
           <select
@@ -138,32 +144,31 @@ export default function PhoneEntry() {
               width: '100%',
               padding: '13px 14px',
               borderRadius: '12px',
-              border: '1px solid #2A3A26',
-              background: '#131A12',
-              color: '#F2F5F0',
+              border: '1.5px solid rgba(157,187,174,0.32)',
+              background: 'rgba(6,40,31,0.75)',
+              color: '#FFFFFF',
               fontSize: '15px',
               fontWeight: 600,
-              outline: 'none',
               marginBottom: '18px',
             }}
           >
             {COUNTRIES.map((c, i) => (
-              <option key={c.code} value={i}>
+              <option key={c.code} value={i} style={{ background: '#041A14', color: '#FFFFFF' }}>
                 {c.flag} {c.name} ({c.code})
               </option>
             ))}
           </select>
 
-          <label htmlFor="phone" style={{ display: 'block', fontSize: '11px', letterSpacing: '0.16em', fontWeight: 700, color: 'rgba(242,245,240,0.6)', marginBottom: '8px' }}>
+          <label htmlFor="phone" style={{ display: 'block', fontSize: '11px', letterSpacing: '0.14em', fontWeight: 700, color: 'var(--mute)', marginBottom: '8px' }}>
             PHONE NUMBER
           </label>
           <div
             style={{
               display: 'flex',
               alignItems: 'stretch',
-              border: '1px solid #2A3A26',
+              border: '1.5px solid rgba(157,187,174,0.32)',
               borderRadius: '12px',
-              background: '#131A12',
+              background: 'rgba(6,40,31,0.75)',
               overflow: 'hidden',
             }}
           >
@@ -172,11 +177,11 @@ export default function PhoneEntry() {
                 display: 'flex',
                 alignItems: 'center',
                 padding: '0 14px',
-                background: '#182118',
-                borderRight: '1px solid #2A3A26',
+                background: 'rgba(255,255,255,0.06)',
+                borderRight: '1px solid rgba(157,187,174,0.24)',
                 fontWeight: 800,
                 fontSize: '15px',
-                color: '#8EFF71',
+                color: 'var(--lime)',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -190,7 +195,7 @@ export default function PhoneEntry() {
               placeholder={country.placeholder}
               value={phone}
               onChange={(e) => {
-                setPhone(e.target.value.replace(/[^\d\s]/g, ''));
+                setPhone(e.target.value.replace(/[^\d\s+]/g, ''));
                 if (error) setError('');
               }}
               style={{
@@ -199,16 +204,16 @@ export default function PhoneEntry() {
                 padding: '14px 14px',
                 background: 'transparent',
                 border: 'none',
-                color: '#F2F5F0',
+                color: '#FFFFFF',
                 fontSize: '17px',
-                letterSpacing: '0.04em',
-                outline: 'none',
+                letterSpacing: '0.03em',
+                caretColor: 'var(--lime)',
               }}
             />
           </div>
 
           {error && (
-            <p style={{ color: '#FF9B9B', fontSize: '13.5px', lineHeight: 1.5, margin: '12px 0 0' }}>
+            <p role="alert" style={{ color: '#FFB4B4', fontSize: '13.5px', lineHeight: 1.5, margin: '12px 0 0' }}>
               {error}
             </p>
           )}
@@ -218,29 +223,27 @@ export default function PhoneEntry() {
             disabled={loading}
             style={{
               width: '100%',
-              marginTop: '22px',
-              padding: '16px 20px',
+              marginTop: '20px',
+              padding: '15px 20px',
               border: 'none',
               borderRadius: '14px',
-              background: loading ? '#2E7A4C' : '#19C968',
-              color: '#06210F',
-              fontSize: '17px',
-              fontWeight: 900,
-              letterSpacing: '0.01em',
+              background: loading ? 'rgba(223,255,58,0.55)' : 'var(--lime)',
+              color: 'var(--ink)',
+              fontFamily: 'var(--font-sans)',
+              fontSize: '16px',
+              fontWeight: 800,
               cursor: loading ? 'wait' : 'pointer',
-              boxShadow: '0 12px 28px rgba(25,201,104,0.28)',
             }}
           >
-            {loading ? 'Loading your story…' : 'Enter my Wrapped →'}
+            {loading ? 'Loading your story…' : 'Open my Wrapped →'}
           </button>
 
-          <p style={{ fontSize: '12.5px', lineHeight: 1.6, color: 'rgba(242,245,240,0.5)', margin: '16px 0 0', textAlign: 'center' }}>
-            Private by design — your number is hashed on this device (SHA-256) before
-            anything is fetched. No raw numbers are stored or sent.
+          <p style={{ fontSize: '12.5px', lineHeight: 1.55, color: 'var(--mute)', margin: '14px 0 0', textAlign: 'center' }}>
+            Hashed on your device before anything is fetched — no raw phone number is sent or stored.
           </p>
         </form>
 
-        <p style={{ textAlign: 'center', marginTop: '22px', fontSize: '13.5px', color: 'rgba(242,245,240,0.55)' }}>
+        <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '13.5px', color: 'rgba(255,255,255,0.68)' }}>
           <Link href="/" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
             ← Back to home
           </Link>

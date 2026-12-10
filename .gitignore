@@ -51,8 +51,5 @@ members.json
 # nested node_modules (symlink inside wrapp/web)
 node_modules
 
-# nested node_modules (symlink inside wrapp/web)
-node_modules
-
-# Local-only sensitive data (last-year wrap stats) - never commit
-/public/wrap.json
+# local design critique snapshots
+.impeccable/
