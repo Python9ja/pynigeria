@@ -2478,7 +2478,7 @@ export function WrappedChapters() {
           ) : (
             <span className="demo">{currentMember.notFound ? 'Community only' : currentMember.name}</span>
           )}
-          <MusicPlayer chapter={chapterIdx} hidden={chapterIdx === 4 || i === beats.length - 1} />
+          <MusicPlayer chapter={chapterIdx} />
           <div className="zl" aria-hidden="true" onClick={prev} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
           <div className="body" ref={bodyRef} aria-live="polite">
