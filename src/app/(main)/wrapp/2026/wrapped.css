@@ -309,3 +309,32 @@
 .quiz-opt:disabled { cursor: default; }
 .quiz-opt.right { background: var(--green); border-color: var(--green); color: var(--ink); }
 .quiz-opt.wrong { background: #5C1F24; border-color: #9E333E; color: #fff; }
+
+/* ============ year calendar subtle active-day glow & tooltip ============ */
+.cal-wrap { position: relative; width: 100%; }
+.cal-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; }
+.cal-cell { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; cursor: pointer; transition: transform .12s ease, outline-color .12s ease; }
+.cal-cell.is-sel { position: relative; z-index: 2; animation: none !important; transform: scale(1.28); outline: 1.5px solid #fff; outline-offset: 1px; }
+.cal-tip { position: absolute; z-index: 4; transform: translateX(-50%); pointer-events: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 11px; border-radius: 99px; background: var(--forest-deep); border: 1px solid rgba(223, 255, 58, .48); color: #fff; font: 700 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; box-shadow: 0 8px 22px rgba(0, 0, 0, .48); animation: caltip .14s cubic-bezier(.22, 1, .36, 1) both; }
+.cal-tip-date { color: var(--lime); }
+.cal-tip-dot { opacity: .45; }
+.cal-tip-val { color: #fff; }
+@keyframes caltip { from { opacity: 0; transform: translate(-50%, 4px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cal-tip { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cal-active {
+    animation: calfade .45s ease-out var(--in-d, 0s) both, calpulse var(--dur, 3.2s) ease-in-out var(--pulse-d, 0s) infinite;
+  }
+  .cal-peak {
+    animation: calfade .45s ease-out var(--in-d, 0s) both, calpeak var(--dur, 2.6s) ease-in-out var(--pulse-d, 0s) infinite;
+  }
+  @keyframes calfade { from { opacity: .25; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+  @keyframes calpulse {
+    0%, 100% { opacity: .66; transform: scale(.95); }
+    50% { opacity: 1; transform: scale(1.04); filter: brightness(1.16); }
+  }
+  @keyframes calpeak {
+    0%, 100% { opacity: .82; transform: scale(.96); box-shadow: 0 0 0 rgba(223, 255, 58, 0); }
+    50% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 7px rgba(223, 255, 58, .72); }
+  }
+}

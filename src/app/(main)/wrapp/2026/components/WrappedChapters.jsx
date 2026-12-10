@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useWrapped } from '../../../../../context/WrappedContext';
 import '../wrapped.css';
 import MusicPlayer from './MusicPlayer';
@@ -20,7 +21,7 @@ const CH = ['The community', 'Your footprint', 'Your identity', 'Your timeline',
 
 function buildBeats(p, community, cb) {
   const b = [];
-  const add = (ch, bg, html) => b.push({ ch, bg, html });
+  const add = (ch, bg, html, extra) => b.push({ ch, bg, html, ...extra });
 
   const intro = (ch, bg, title, subtitle) =>
     add(ch, bg, (
@@ -459,33 +460,12 @@ function buildBeats(p, community, cb) {
   // Chat-mate quiz
   if (p.quiz && p.quiz.ready && p.quiz.options && p.quiz.options.length) {
     add(1, 'aura2', (
-      <MateQuiz options={p.quiz.options} />
-    ));
+      <MateQuiz options={p.quiz.options} onAnswer={cb.onQuizAnswer} />
+    ), { gate: 'quiz' });
   }
 
   if (p.mate) {
-    add(1, 'aura2', (
-      <>
-        <span className="pill r lime" style={{ '--d': '0s', margin: '0 0 18px' }}>Your ChatMate</span>
-        <p className="k r" style={{ '--d': '.1s' }}>Every chat needs a counterpart.</p>
-        <div className="duo r" style={{ '--d': '.3s' }} aria-hidden="true">
-          <span>{p.name[0]}</span>
-          <span>{p.mate[0]}</span>
-        </div>
-        <p className="big r lime" style={{ fontSize: p.mate.length > 10 ? 'clamp(36px, 10.5vw, 56px)' : 'clamp(50px, 15vw, 84px)', '--d': '.5s' }}>{p.mate}</p>
-        <p className="ln r" style={{ fontSize: '28px', '--d': '.7s' }}>You and {p.mate} traded the most replies.</p>
-        <p className="sf r" style={{ '--d': '1s' }}>About {p.exch} back-and-forth exchanges this year.</p>
-        {p.mateInfo && (
-          <p className="sf r" style={{ '--d': '1.1s' }}>
-            {p.mateInfo.mentions != null ? `${fmt(p.mateInfo.mentions)} mentions · ` : ''}
-            {p.mateInfo.isMutual ? "Totally mutual \u2014 you're each other's #1." : 'A one-sided obsession, honestly.'}
-          </p>
-        )}
-        <p className="r" style={{ fontSize: '13px', fontWeight: 500, margin: '16px 0 0', color: 'var(--mute)', '--d': '1.2s' }}>
-          Estimated from who answered you, or spoke right after you.
-        </p>
-      </>
-    ));
+    add(1, 'aura2', <ChatMateReveal p={p} />);
   }
 
   if (p.months >= 3) {
@@ -741,7 +721,7 @@ function buildBeats(p, community, cb) {
         <p className="k r" style={{ '--d': '.1s' }}>Your year, day by day.</p>
         <h2 className="ln r" style={{ fontSize: '32px', margin: '0', '--d': '.2s' }}>Every square is a day</h2>
         <YearCalendar days={p.daySeries} />
-        <p className="sf r" style={{ '--d': '.5s' }}>Brighter means louder. Dark cells are rest days.</p>
+        <p className="sf r" style={{ '--d': '.5s' }}>Brighter means louder. Tap or hover any square.</p>
       </>
     ));
   }
@@ -994,9 +974,170 @@ function MonthChart({ data, label = 'Your messages per month in 2026' }) {
   );
 }
 
-// ---------- chat-mate quiz ----------
-function MateQuiz({ options }) {
+// ---------- chat-mate reveal (Variant #1 + #4: Magnetic Collision + Mutual/One-Sided) ----------
+function ChatMateReveal({ p }) {
+  const reduced = useReducedMotion();
+  const meInitial = (p.name && p.name[0]) || '?';
+  const mateInitial = (p.mate && p.mate[0]) || '?';
+  const isMutual = !!(p.mateInfo && p.mateInfo.isMutual);
+  const nameSize = p.mate.length > 10 ? 'clamp(36px, 10.5vw, 56px)' : 'clamp(50px, 15vw, 84px)';
+
+  return (
+    <>
+      <motion.span
+        className="pill lime"
+        style={{ margin: '0 0 18px' }}
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
+        Your ChatMate
+      </motion.span>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      >
+        Every chat needs a counterpart.
+      </motion.p>
+
+      <div className="duo" style={{ position: 'relative', marginTop: '14px' }} aria-hidden="true">
+        {!reduced && isMutual && (
+          <>
+            <motion.div
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                width: '92px',
+                height: '92px',
+                marginLeft: '-46px',
+                marginTop: '-46px',
+                borderRadius: '50%',
+                border: '2.5px solid var(--lime)',
+                pointerEvents: 'none',
+              }}
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: [0.4, 2.1], opacity: [0, 0.9, 0] }}
+              transition={{ duration: 0.65, delay: 0.34, times: [0, 0.2, 1], ease: [0.16, 1, 0.3, 1] }}
+            />
+            <motion.div
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                width: '92px',
+                height: '92px',
+                marginLeft: '-46px',
+                marginTop: '-46px',
+                borderRadius: '50%',
+                border: '1.5px solid var(--green)',
+                pointerEvents: 'none',
+              }}
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: [0.4, 2.45], opacity: [0, 0.65, 0] }}
+              transition={{ duration: 0.8, delay: 0.44, times: [0, 0.2, 1], ease: [0.16, 1, 0.3, 1] }}
+            />
+          </>
+        )}
+
+        {isMutual ? (
+          <>
+            <motion.span
+              initial={reduced ? false : { x: -74, scale: 0.72, opacity: 0, rotate: -14 }}
+              animate={{ x: 0, scale: 1, opacity: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 20, mass: 0.85, delay: 0.2 }}
+            >
+              {meInitial}
+            </motion.span>
+            <motion.span
+              initial={reduced ? false : { x: 74, scale: 0.72, opacity: 0, rotate: 14 }}
+              animate={{ x: 0, scale: 1, opacity: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 20, mass: 0.85, delay: 0.2 }}
+            >
+              {mateInitial}
+            </motion.span>
+          </>
+        ) : (
+          <>
+            <motion.span
+              initial={reduced ? false : { x: -82, scale: 0.8, opacity: 0, rotate: -10 }}
+              animate={reduced ? { x: 0, scale: 1, opacity: 1 } : { x: [-82, 12, -5, 8, 0], scale: [0.8, 1.06, 0.98, 1.02, 1], opacity: 1, rotate: [-10, 6, -3, 2, 0] }}
+              transition={{ duration: 0.85, delay: 0.22, times: [0, 0.42, 0.62, 0.8, 1], ease: [0.22, 1, 0.36, 1] }}
+            >
+              {meInitial}
+            </motion.span>
+            <motion.span
+              initial={reduced ? false : { x: 0, scale: 0.92, opacity: 0 }}
+              animate={reduced ? { x: 0, scale: 1, opacity: 1 } : { x: [0, 0, 12, 7], scale: 1, opacity: 1, rotate: [0, 0, 6, 3] }}
+              transition={{ duration: 0.85, delay: 0.16, times: [0, 0.48, 0.68, 1], ease: 'easeOut' }}
+            >
+              {mateInitial}
+            </motion.span>
+          </>
+        )}
+      </div>
+
+      <motion.p
+        className="big lime"
+        style={{ fontSize: nameSize }}
+        initial={reduced ? false : { opacity: 0, scale: 0.8, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 22, delay: isMutual ? 0.38 : 0.56 }}
+      >
+        {p.mate}
+      </motion.p>
+
+      <motion.p
+        className="ln"
+        style={{ fontSize: 'clamp(22px, 6.5vw, 28px)' }}
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: isMutual ? 0.56 : 0.72, ease: [0.22, 1, 0.36, 1] }}
+      >
+        You and {p.mate} traded the most replies.
+      </motion.p>
+
+      <motion.p
+        className="sf"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: isMutual ? 0.72 : 0.86, ease: [0.22, 1, 0.36, 1] }}
+      >
+        About {p.exch} back-and-forth exchanges this year.
+      </motion.p>
+
+      {p.mateInfo && (
+        <motion.p
+          className="sf"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: isMutual ? 0.84 : 1.0, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {p.mateInfo.mentions != null ? `${fmt(p.mateInfo.mentions)} mentions · ` : ''}
+          {p.mateInfo.isMutual ? "Totally mutual \u2014 you're each other's #1." : 'A one-sided obsession, honestly.'}
+        </motion.p>
+      )}
+
+      <motion.p
+        style={{ fontSize: '13px', fontWeight: 500, margin: '16px 0 0', color: 'var(--mute)' }}
+        initial={reduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: isMutual ? 0.98 : 1.14 }}
+      >
+        Estimated from who answered you, or spoke right after you.
+      </motion.p>
+    </>
+  );
+}
+
+// ---------- chat-mate quiz (Selection #2: Suspense Beat) ----------
+function MateQuiz({ options, onAnswer }) {
+  const reduced = useReducedMotion();
   const [picked, setPicked] = React.useState(null);
+  const [revealed, setRevealed] = React.useState(false);
+  const timerRef = React.useRef(null);
   const [opts] = React.useState(() => {
     const a = [...(options || [])];
     for (let i = a.length - 1; i > 0; i--) {
@@ -1005,40 +1146,109 @@ function MateQuiz({ options }) {
     }
     return a;
   });
+
+  React.useEffect(() => {
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
+
   if (!opts.length) return null;
   const correct = opts.find((o) => o.is_top1);
+
+  const handlePick = (idx) => {
+    if (picked !== null) return;
+    setPicked(idx);
+    if (reduced) {
+      setRevealed(true);
+      if (onAnswer) onAnswer();
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      setRevealed(true);
+      if (onAnswer) onAnswer();
+    }, 420);
+  };
+
   return (
     <div className="quiz-wrap interactive" onClick={(e) => e.stopPropagation()}>
       <p className="k r" style={{ '--d': '.08s' }}>Quick quiz</p>
       <p className="ln r" style={{ fontSize: '30px', '--d': '.2s' }}>Who was your #1 chat mate?</p>
-      <p className="sf r" style={{ marginTop: '6px', '--d': '.3s' }}>Tap your answer — your most-replied-with person of 2026.</p>
+      <p className="sf r" style={{ marginTop: '6px', '--d': '.3s' }}>Pick your guess to unlock the reveal.</p>
       <div className="quiz-list">
         {opts.map((o, idx) => {
-          const show = picked !== null;
-          const isRight = show && o.is_top1;
-          const isWrongPick = show && picked === idx && !o.is_top1;
-          const cls = `quiz-opt r${isRight ? ' right' : isWrongPick ? ' wrong' : ''}`;
+          const locked = picked !== null;
+          const isPicked = picked === idx;
+          const isChecking = locked && !revealed && isPicked;
+          const isRight = revealed && o.is_top1;
+          const isWrongPick = revealed && isPicked && !o.is_top1;
+          const isDimmed = (locked && !revealed && !isPicked) || (revealed && !isRight && !isWrongPick);
+          const cls = `quiz-opt${isRight ? ' right' : isWrongPick ? ' wrong' : ''}`;
+
+          let anim = { opacity: 1, y: 0, x: 0, scale: 1 };
+          let trans = { duration: 0.36, delay: locked ? 0 : 0.3 + idx * 0.07, ease: [0.22, 1, 0.36, 1] };
+
+          if (isChecking && !reduced) {
+            anim = { opacity: 1, y: 0, x: 0, scale: [1, 1.03, 0.99, 1.02] };
+            trans = { duration: 0.42, ease: 'easeInOut' };
+          } else if (revealed && !reduced) {
+            if (isWrongPick) {
+              anim = { opacity: 1, y: 0, x: [0, -9, 9, -6, 6, -2, 0], scale: 1 };
+              trans = { duration: 0.44, ease: 'easeOut' };
+            } else if (isRight) {
+              anim = { opacity: 1, y: 0, x: 0, scale: [1, 1.05, 1] };
+              trans = { duration: 0.36, delay: isPicked ? 0 : 0.1, ease: [0.22, 1, 0.36, 1] };
+            } else if (isDimmed) {
+              anim = { opacity: 0.35, y: 0, x: 0, scale: 0.97 };
+              trans = { duration: 0.25, ease: 'easeOut' };
+            }
+          } else if (isDimmed) {
+            anim = { opacity: 0.5, y: 0, x: 0, scale: 0.985 };
+            trans = { duration: 0.2, ease: 'easeOut' };
+          }
+
           return (
-            <button
+            <motion.button
               key={idx}
               type="button"
-              disabled={show}
+              disabled={locked}
               className={cls}
-              style={{ '--d': `${0.38 + idx * 0.08}s` }}
-              onClick={(e) => { e.stopPropagation(); setPicked(idx); }}
+              style={isChecking ? { borderColor: 'var(--lime)', boxShadow: '0 0 0 2px rgba(223,255,58,0.22)' } : undefined}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={anim}
+              transition={trans}
+              whileTap={locked || reduced ? undefined : { scale: 0.97 }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePick(idx);
+              }}
             >
               <span>{o.name}</span>
-              {isRight && <span aria-hidden="true">✓</span>}
-            </button>
+              {isChecking && <span style={{ color: 'var(--lime)', letterSpacing: '0.1em' }}>…</span>}
+              {isRight && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={reduced ? false : { scale: 0, rotate: -25 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 18, delay: isPicked ? 0.04 : 0.16 }}
+                >
+                  ✓
+                </motion.span>
+              )}
+            </motion.button>
           );
         })}
       </div>
-      {picked !== null && (
-        <p className="sf r" style={{ marginTop: '16px', '--d': '0s' }}>
+      {revealed && (
+        <motion.p
+          className="sf"
+          style={{ marginTop: '16px' }}
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        >
           {opts[picked].is_top1
             ? 'Correct — your group-chat memory serves you well.'
             : `Close. Your #1 was ${correct ? correct.name : 'someone else'}.`}
-        </p>
+        </motion.p>
       )}
     </div>
   );
@@ -1046,39 +1256,94 @@ function MateQuiz({ options }) {
 
 // ---------- year calendar (per-member day series) ----------
 function YearCalendar({ days }) {
+  const [active, setActive] = React.useState(null);
   if (!days || !days.length) return null;
+  const COLS = 18;
+  const rows = Math.ceil(days.length / COLS);
   const nums = days.filter((d) => typeof d === 'number');
   const max = Math.max(...nums, 1);
   const color = (v) => {
     if (v === null || v === undefined) return 'rgba(255,255,255,0.07)';
-    if (v === 0) return 'rgba(255,255,255,0.15)';
+    if (v === 0) return 'rgba(255,255,255,0.14)';
     const t = v / max;
     if (t < 0.02) return '#14401F';
     if (t < 0.08) return '#1B5E2B';
     if (t < 0.25) return '#19C968';
     if (t < 0.6) return '#4ADE80';
-    return '#8EFF71';
+    return '#DFFF3A';
   };
+  const dateLabel = (i) => {
+    const dt = new Date(Date.UTC(2026, 0, 1 + i));
+    return `${MN[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+  };
+  const activeVal = active !== null ? days[active] : null;
+  const tipX = active !== null ? Math.min(80, Math.max(20, (((active % COLS) + 0.5) / COLS) * 100)) : 50;
+  const tipBottom = active !== null ? ((rows - Math.floor(active / COLS)) / rows) * 100 : 0;
+
   return (
-    <div style={{ marginTop: '16px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(18, 1fr)', gap: '4px' }}>
-        {days.map((v, i) => {
-          const iso = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
-          return (
-            <span
-              key={i}
-              title={`${iso}${typeof v === 'number' ? ` · ${fmt(v)} messages` : ''}`}
-              style={{ aspectRatio: '1', borderRadius: '3px', background: color(v) }}
-            />
-          );
-        })}
+    <div style={{ marginTop: '16px', width: '100%' }}>
+      <div
+        className="cal-wrap interactive"
+        onMouseLeave={() => setActive(null)}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {active !== null && (
+          <div
+            className="cal-tip"
+            role="status"
+            style={{ left: `${tipX}%`, bottom: `calc(${tipBottom}% + 8px)` }}
+          >
+            <span className="cal-tip-date">{dateLabel(active)}</span>
+            <span className="cal-tip-dot" aria-hidden="true">&middot;</span>
+            <span className="cal-tip-val">
+              {typeof activeVal === 'number'
+                ? activeVal === 0
+                  ? 'Rest day'
+                  : `${fmt(activeVal)} ${activeVal === 1 ? 'msg' : 'msgs'}`
+                : 'No data'}
+            </span>
+          </div>
+        )}
+        <div className="cal-grid">
+          {days.map((v, i) => {
+            const label = dateLabel(i);
+            const t = typeof v === 'number' && v > 0 ? v / max : 0;
+            const isPeak = t >= 0.6;
+            const isMid = t > 0 && !isPeak;
+            const cls = `cal-cell${isPeak ? ' cal-peak' : isMid ? ' cal-active' : ''}${active === i ? ' is-sel' : ''}`;
+            const stagger = ((i * 37) % 17) * 0.18;
+            const dur = (isPeak ? 2.3 : 2.9) + ((i * 13) % 7) * 0.22;
+            const inDelay = Math.min(0.55, (i / days.length) * 0.55);
+            return (
+              <button
+                key={i}
+                type="button"
+                className={cls}
+                aria-label={`${label}: ${typeof v === 'number' ? `${fmt(v)} messages` : 'no data'}`}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive((cur) => (cur === i ? null : cur))}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActive((cur) => (cur === i ? null : i));
+                }}
+                style={{
+                  background: color(v),
+                  ...(isPeak || isMid
+                    ? { '--in-d': `${inDelay.toFixed(2)}s`, '--pulse-d': `${(inDelay + stagger).toFixed(2)}s`, '--dur': `${dur.toFixed(2)}s` }
+                    : null),
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', fontSize: '11px', fontWeight: 600, opacity: 0.75 }}>
         <span>Less</span>
-        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(255,255,255,0.15)' }} />
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: 'rgba(255,255,255,0.14)' }} />
         <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#14401F' }} />
         <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#19C968' }} />
-        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#8EFF71' }} />
+        <span style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#DFFF3A' }} />
         <span>More</span>
         <span style={{ marginLeft: 'auto', fontWeight: 700 }}>Loudest day: {fmt(max)} msgs</span>
       </div>
@@ -1551,12 +1816,23 @@ export function WrappedChapters() {
   }, [router]);
   const bodyRef = React.useRef(null);
   const [i, setI] = React.useState(0);
+  const [quizAnswered, setQuizAnswered] = React.useState(false);
 
-  const replay = React.useCallback(() => setI(0), []);
+  React.useEffect(() => {
+    setQuizAnswered(false);
+  }, [currentMember.key]);
+
+  const onQuizAnswer = React.useCallback(() => setQuizAnswered(true), []);
+
+  const replay = React.useCallback(() => {
+    setQuizAnswered(false);
+    setI(0);
+  }, []);
 
   const swap = React.useCallback(() => {
     const idx = members.findIndex((m) => m.key === currentMember.key);
     const nextKey = members[(idx + 1) % members.length].key;
+    setQuizAnswered(false);
     setMemberKey(nextKey);
     setI(0);
   }, [currentMember.key, members, setMemberKey]);
@@ -1578,11 +1854,17 @@ export function WrappedChapters() {
   }, [router]);
 
   const beats = React.useMemo(
-    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap, onDownload, onTryAnother, canSwap: members.length > 1 }),
-    [currentMember, community, replay, swap, onDownload, onTryAnother]
+    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap, onDownload, onTryAnother, onQuizAnswer, canSwap: members.length > 1 }),
+    [currentMember, community, replay, swap, onDownload, onTryAnother, onQuizAnswer]
   );
 
-  const next = React.useCallback(() => setI((v) => Math.min(v + 1, beats.length - 1)), [beats.length]);
+  const cur = beats[i];
+  const quizLocked = !!(cur && cur.gate === 'quiz' && !quizAnswered);
+
+  const next = React.useCallback(() => {
+    if (quizLocked) return;
+    setI((v) => Math.min(v + 1, beats.length - 1));
+  }, [beats.length, quizLocked]);
   const prev = React.useCallback(() => setI((v) => Math.max(v - 1, 0)), []);
 
   React.useEffect(() => {
@@ -1651,7 +1933,6 @@ export function WrappedChapters() {
     }
   };
 
-  const cur = beats[i];
   const chapterIdx = cur ? cur.ch : 0;
 
   const chapterRanges = React.useMemo(() => {
@@ -1746,7 +2027,7 @@ export function WrappedChapters() {
               <div className="in" key={`${currentMember.key}-${i}`}>{cur ? cur.html : null}</div>
             </div>
           </div>
-          {i < beats.length - 1 && (
+          {i < beats.length - 1 && !quizLocked && (
             <button className="nx" type="button" aria-label="Next slide" onClick={next}>
               →
             </button>
