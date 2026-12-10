@@ -262,27 +262,7 @@ function buildBeats(p, community, cb) {
 
   // Community: Top 10 leaderboard (with own-rank pinning)
   if (community.top10 && community.top10.length) {
-    const showPin = p.rank && p.rank > 10;
-    add(0, 'mist', (
-      <>
-        <h2 className="ln r" style={{ fontSize: '34px', margin: '0' }}>The loudest ten</h2>
-        <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.1s' }}>Ranked by messages sent.</p>
-        {community.top10.map((r, k) => (
-          <div key={k} className={`row r${r.display_name === p.name ? ' me' : ''}`} style={{ '--d': `${0.25 + k * 0.07}s` }}>
-            <span className="n">{r.rank}</span>
-            <span className="t">{r.display_name}{r.display_name === p.name ? ' · you' : ''} <span style={{ opacity: 0.65, fontWeight: 500, fontSize: '13px' }}>· {r.archetype}</span></span>
-            <span className="v">{fmt(r.messages)}</span>
-          </div>
-        ))}
-        {showPin && (
-          <div className="row r me" style={{ '--d': '1s' }}>
-            <span className="n">{p.rank}</span>
-            <span className="t">{p.name} · you</span>
-            <span className="v">{fmt(p.n)}</span>
-          </div>
-        )}
-      </>
-    ));
+    add(0, 'mist', <LoudestTenReveal top10={community.top10} p={p} />);
   }
 
   // Community: Hall of Fame
@@ -306,49 +286,7 @@ function buildBeats(p, community, cb) {
 
   // Last year, community level (bonus YoY)
   if (community.lastYear) {
-    const lyC = community.lastYear;
-    const dMsgsC = lyC.totalMessages > 0 ? Math.round(((community.msgs - lyC.totalMessages) / lyC.totalMessages) * 100) : null;
-    add(0, 'night', (
-      <>
-        <span className="pill lime r" style={{ '--d': '.08s', marginTop: 0 }}>Year on year</span>
-        <h2 className="ln r" style={{ fontSize: '36px', margin: '16px 0 0', '--d': '.2s' }}>2025 set the pace.</h2>
-        <p className="sf r" style={{ marginTop: '8px', '--d': '.3s' }}>Same community, one year apart.</p>
-        <div className="yoy-panel r" style={{ '--d': '.45s' }}>
-          <div className="yoy-col">
-            <p className="yoy-yr">2025</p>
-            <p className="yoy-num"><Counter value={lyC.totalMessages || 0} /></p>
-            <p className="yoy-cap">Messages</p>
-            <div className="yoy-rule" />
-            <p className="yoy-sub">{fmt(lyC.activeMembers || 0)}</p>
-            <p className="yoy-cap">Active members</p>
-          </div>
-          <div className="yoy-div" aria-hidden="true"><span>VS</span></div>
-          <div className="yoy-col">
-            <p className="yoy-yr">2026</p>
-            <p className="yoy-num lime"><Counter value={community.msgs || 0} /></p>
-            <p className="yoy-cap">Messages</p>
-            <div className="yoy-rule" />
-            <p className="yoy-sub">{fmt(community.members || 0)}</p>
-            <p className="yoy-cap">Active members</p>
-          </div>
-        </div>
-        {lyC.busiestDay && community.day && (
-          <p className="sf r" style={{ '--d': '.65s', marginTop: '16px', fontSize: '15px' }}>
-            Busiest day — <b>2025:</b> {lyC.busiestDay} &rarr; <b>2026:</b> {community.day}
-          </p>
-        )}
-        {dMsgsC !== null && (
-          <div className="r" style={{ '--d': '.8s', textAlign: 'center' }}>
-            <span className="pill pill-solid" style={{ fontSize: '18px', padding: '8px 22px' }}>
-              {dMsgsC >= 0 ? `+${dMsgsC}%` : `${dMsgsC}%`}
-            </span>
-            <p className="sf r" style={{ '--d': '.95s', marginTop: '10px', fontSize: '16px' }}>
-              {dMsgsC >= 0 ? 'more messages year on year. The group keeps growing.' : 'vs last year — different year, same family.'}
-            </p>
-          </div>
-        )}
-      </>
-    ));
+    add(0, 'night', <CommunityYoYReveal community={community} />);
   }
 
   if (p.notFound) {
@@ -415,14 +353,7 @@ function buildBeats(p, community, cb) {
 
   // Rank slide
   if (p.rank) {
-    add(1, 'forest', (
-      <>
-        <p className="k r" style={{ '--d': '.1s' }}>Where you land.</p>
-        <p className="big r lime" style={{ fontSize: 'clamp(80px, 25vw, 136px)', '--d': '.25s' }}>#{p.rank}</p>
-        <p className="ln r" style={{ fontSize: '28px', '--d': '.4s' }}>of {fmt(p.totalMembers || community.members)} active members.</p>
-        <p className="sf r" style={{ '--d': '.6s' }}>{fmt(p.n)} messages put you there.</p>
-      </>
-    ));
+    add(1, 'forest', <RankReveal p={p} community={community} />);
   }
 
   // Night owl / early bird
@@ -520,40 +451,7 @@ function buildBeats(p, community, cb) {
     </>
   ));
 
-  const noteColors = [
-    ['#0A0A0A', '#fff', '#fff'],
-    ['#fff', '#0A0A0A', '#0A0A0A'],
-    ['#19C968', '#0A0A0A', '#0A0A0A'],
-  ];
-  const positions = [[0, 0, -3], ['min(140px, calc(100% - 168px))', 60, 2.5], [8, 150, -2]];
-
-  add(2, 'mist', (
-    <>
-      <div className="ghost" aria-hidden="true">03</div>
-      <p className="k r" style={{ '--d': '.1s' }}>You show up as</p>
-      <h2 className="r" style={{ margin: '12px 0 0', '--d': '.2s' }}>
-        <span className="ln" style={{ display: 'block', margin: '0', fontSize: '30px' }}>The</span>
-        {p.id.split(' ').map((w, i) => (
-          <span key={i} className="ln" style={{ display: 'block', margin: '2px 0 0', fontSize: 'clamp(42px, 12.5vw, 62px)' }}>{w}</span>
-        ))}
-      </h2>
-      {p.id2 && <span className="pill r" style={{ '--d': '.5s' }}>Also a {p.id2.toLowerCase()}</span>}
-      {p.tagline && <p className="sf r" style={{ '--d': '.7s' }}>{p.tagline}</p>}
-      <div className="notes">
-        {p.ev.slice(0, 3).map((e, k) => {
-          const [x, y, rot] = positions[k];
-          const [bg, fg, pin] = noteColors[k];
-          return (
-            <div key={k} className="note r" style={{ left: x, top: y, '--rot': `${rot}deg`, background: bg, color: fg, '--pin': pin, '--d': `${0.3 + k * 0.1}s` }}>
-              <i></i>
-              <b>{e[0]}</b>
-              <span>{e[1]}</span>
-            </div>
-          );
-        })}
-      </div>
-    </>
-  ));
+  add(2, 'mist', <ArchetypeReveal p={p} />);
 
   // Identity receipts
   if (p.reasons && p.reasons.length) {
@@ -974,6 +872,566 @@ function MonthChart({ data, label = 'Your messages per month in 2026' }) {
   );
 }
 
+function shortDay(str, yrSuffix) {
+  if (!str) return '';
+  const m1 = String(str).match(/^([A-Za-z]+)\s+(\d{1,2})(?:,\s*\d{4})?$/);
+  if (m1) return `${m1[2]} ${m1[1].slice(0, 3)} ${yrSuffix}`;
+  const m2 = String(str).match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+\d{4})?$/);
+  if (m2) return `${m2[1]} ${m2[2].slice(0, 3)} ${yrSuffix}`;
+  return `${str} ${yrSuffix}`;
+}
+
+// ---------- Loudest Ten: #10 -> #1 Countdown + Racing Bars + Heavy #1 Drop & Lime Flash ----------
+function LoudestTenReveal({ top10, p }) {
+  const reduced = useReducedMotion();
+  const showPin = p.rank && p.rank > 10;
+  const total = top10.length;
+  const maxMsgs = Math.max(1, ...top10.map((r) => r.messages || 0));
+
+  const delayFor = (k) => {
+    const rev = total - 1 - k; // 0 for #10, total-1 for #1
+    if (k === 0) return 0.24 + (total - 4) * 0.06 + 0.12 + 0.14 + 0.2;
+    if (k === 1) return 0.24 + (total - 4) * 0.06 + 0.12 + 0.14;
+    if (k === 2) return 0.24 + (total - 4) * 0.06 + 0.12;
+    return 0.24 + rev * 0.06;
+  };
+  const crownDelay = delayFor(0);
+
+  return (
+    <>
+      <motion.h2
+        className="ln"
+        style={{ fontSize: '34px', margin: '0' }}
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        The loudest ten
+      </motion.h2>
+      <motion.p
+        style={{ margin: '8px 0 6px', fontWeight: 500 }}
+        initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.08 }}
+      >
+        Ranked by messages sent.
+      </motion.p>
+
+      {top10.map((r, k) => {
+        const isMe = r.display_name === p.name;
+        const isFirst = k === 0;
+        const isDark = isFirst || isMe;
+        const d = delayFor(k);
+        const pct = Math.max(0.1, Math.min(1, (r.messages || 0) / maxMsgs));
+
+        if (isFirst) {
+          return (
+            <motion.div
+              key={k}
+              className={`row${isMe ? ' me' : ''}`}
+              style={{
+                position: 'relative',
+                zIndex: 3,
+                background: '#0A0A0A',
+                color: '#fff',
+                border: '1.5px solid var(--lime)',
+                boxShadow: '0 12px 28px rgba(6, 40, 31, 0.24)',
+              }}
+              initial={reduced ? false : { opacity: 0, scale: 1.09, y: -12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 25, delay: d }}
+            >
+              {!reduced && (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ opacity: 0.9, boxShadow: '0 0 0 0px rgba(223, 255, 58, 0.85)' }}
+                    animate={{ opacity: 0, boxShadow: '0 0 0 14px rgba(223, 255, 58, 0)' }}
+                    transition={{ duration: 0.55, delay: d + 0.07, ease: [0.16, 1, 0.3, 1] }}
+                    style={{
+                      position: 'absolute',
+                      inset: -1.5,
+                      borderRadius: '16px',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: '14.5px',
+                      overflow: 'hidden',
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <motion.span
+                      initial={{ x: '-130%' }}
+                      animate={{ x: '280%' }}
+                      transition={{ duration: 0.78, delay: d + 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        width: '42%',
+                        background:
+                          'linear-gradient(105deg, transparent 0%, rgba(223, 255, 58, 0.14) 38%, rgba(255, 255, 255, 0.22) 52%, rgba(223, 255, 58, 0.12) 64%, transparent 100%)',
+                      }}
+                    />
+                  </span>
+                </>
+              )}
+              <span className="n" style={{ position: 'relative', zIndex: 1, background: 'var(--lime)', color: 'var(--ink)' }}>
+                {r.rank}
+              </span>
+              <span className="t" style={{ position: 'relative', zIndex: 1 }}>
+                {r.display_name}{isMe ? ' · you' : ''}{' '}
+                <span style={{ opacity: 0.65, fontWeight: 500, fontSize: '13px' }}>· {r.archetype}</span>
+              </span>
+              <span className="v" style={{ position: 'relative', zIndex: 1, color: 'var(--lime)' }}>
+                {fmt(r.messages)}
+              </span>
+            </motion.div>
+          );
+        }
+
+        const recoilPx = k === 1 ? 4 : k === 2 ? 2 : 0;
+
+        return (
+          <motion.div
+            key={k}
+            style={{ width: '100%' }}
+            animate={recoilPx && !reduced ? { y: [0, recoilPx, 0] } : undefined}
+            transition={recoilPx ? { duration: 0.28, delay: crownDelay + 0.07, ease: [0.22, 1, 0.36, 1] } : undefined}
+          >
+            <motion.div
+              className={`row${isMe ? ' me' : ''}`}
+              style={{ position: 'relative', overflow: 'hidden' }}
+              initial={reduced ? false : { opacity: 0, x: -16, scale: 0.98 }}
+              animate={
+                isMe && !reduced
+                  ? { opacity: 1, x: 0, scale: [0.97, 1.025, 1] }
+                  : { opacity: 1, x: 0, scale: 1 }
+              }
+              transition={{ type: 'spring', stiffness: 360, damping: 26, delay: d }}
+            >
+              {!isDark && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={reduced ? { scaleX: pct } : { scaleX: 0 }}
+                  animate={{ scaleX: pct }}
+                  transition={{
+                    duration: 0.44,
+                    delay: reduced ? 0 : d + 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    transformOrigin: 'left center',
+                    background: 'rgba(25, 201, 104, 0.13)',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+              {isMe && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={reduced ? { scaleX: pct } : { scaleX: 0 }}
+                  animate={{ scaleX: pct }}
+                  transition={{
+                    duration: 0.44,
+                    delay: reduced ? 0 : d + 0.05,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: '3px',
+                    transformOrigin: 'left center',
+                    background: 'var(--lime)',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+              <span className="n" style={{ position: 'relative', zIndex: 1 }}>{r.rank}</span>
+              <span className="t" style={{ position: 'relative', zIndex: 1 }}>
+                {r.display_name}{isMe ? ' · you' : ''}{' '}
+                <span style={{ opacity: 0.65, fontWeight: 500, fontSize: '13px' }}>· {r.archetype}</span>
+              </span>
+              <span className="v" style={{ position: 'relative', zIndex: 1 }}>{fmt(r.messages)}</span>
+            </motion.div>
+          </motion.div>
+        );
+      })}
+
+      {showPin && (
+        <motion.div
+          className="row me"
+          style={{ position: 'relative', overflow: 'hidden' }}
+          initial={reduced ? false : { opacity: 0, y: 14, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 24, delay: crownDelay + 0.24 }}
+        >
+          <motion.span
+            aria-hidden="true"
+            initial={reduced ? { scaleX: Math.max(0.08, Math.min(1, (p.n || 0) / maxMsgs)) } : { scaleX: 0 }}
+            animate={{ scaleX: Math.max(0.08, Math.min(1, (p.n || 0) / maxMsgs)) }}
+            transition={{ duration: 0.45, delay: reduced ? 0 : crownDelay + 0.3, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: '3px',
+              transformOrigin: 'left center',
+              background: 'var(--lime)',
+              pointerEvents: 'none',
+            }}
+          />
+          <span className="n" style={{ position: 'relative', zIndex: 1 }}>{p.rank}</span>
+          <span className="t" style={{ position: 'relative', zIndex: 1 }}>{p.name} · you</span>
+          <span className="v" style={{ position: 'relative', zIndex: 1 }}>{fmt(p.n)}</span>
+        </motion.div>
+      )}
+    </>
+  );
+}
+
+// ---------- Community YoY Face-Off (2025 vs 2026) ----------
+function CommunityYoYReveal({ community }) {
+  const reduced = useReducedMotion();
+  const lyC = community.lastYear;
+  const dMsgsC = lyC.totalMessages > 0 ? Math.round(((community.msgs - lyC.totalMessages) / lyC.totalMessages) * 100) : null;
+
+  return (
+    <>
+      <motion.span
+        className="pill lime"
+        style={{ marginTop: 0 }}
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.05 }}
+      >
+        Year on year
+      </motion.span>
+      <motion.h2
+        className="ln"
+        style={{ fontSize: '36px', margin: '16px 0 0' }}
+        initial={reduced ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.14 }}
+      >
+        2025 set the pace.
+      </motion.h2>
+      <motion.p
+        className="sf"
+        style={{ marginTop: '8px' }}
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.24 }}
+      >
+        Same community, one year apart.
+      </motion.p>
+
+      <div className="yoy-panel">
+        <motion.div
+          className="yoy-col"
+          initial={reduced ? false : { x: -34, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.32 }}
+        >
+          <p className="yoy-yr">2025</p>
+          <p className="yoy-num"><Counter value={lyC.totalMessages || 0} /></p>
+          <p className="yoy-cap">Messages</p>
+          <div className="yoy-rule" />
+          <p className="yoy-sub">{fmt(lyC.activeMembers || 0)}</p>
+          <p className="yoy-cap">Active members</p>
+        </motion.div>
+
+        <div className="yoy-div" aria-hidden="true">
+          <motion.span
+            initial={reduced ? false : { scale: 0, rotate: -18, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.48 }}
+          >
+            VS
+          </motion.span>
+        </div>
+
+        <motion.div
+          className="yoy-col"
+          initial={reduced ? false : { x: 34, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.38 }}
+        >
+          <p className="yoy-yr">2026</p>
+          <p className="yoy-num lime"><Counter value={community.msgs || 0} /></p>
+          <p className="yoy-cap">Messages</p>
+          <div className="yoy-rule" />
+          <p className="yoy-sub">{fmt(community.members || 0)}</p>
+          <p className="yoy-cap">Active members</p>
+        </motion.div>
+      </div>
+
+      {lyC.busiestDay && community.day && (
+        <motion.p
+          className="sf"
+          style={{ marginTop: '16px', fontSize: '15px' }}
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.72 }}
+        >
+          Loudest days: <b>{shortDay(lyC.busiestDay, "'25")}</b> &middot; <b>{shortDay(community.day, "'26")}</b>
+        </motion.p>
+      )}
+
+      {dMsgsC !== null && (
+        <div style={{ textAlign: 'center' }}>
+          <motion.span
+            className="pill pill-solid"
+            style={{ fontSize: '18px', padding: '8px 22px', display: 'inline-block' }}
+            initial={reduced ? false : { scale: 1.42, opacity: 0, y: -6 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 20, delay: 0.92 }}
+          >
+            {dMsgsC >= 0 ? `+${dMsgsC}%` : `${dMsgsC}%`}
+          </motion.span>
+          <motion.p
+            className="sf"
+            style={{ marginTop: '10px', fontSize: '16px' }}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 1.08 }}
+          >
+            {dMsgsC >= 0 ? 'more messages year on year. The group keeps growing.' : 'vs last year — different year, same family.'}
+          </motion.p>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ---------- Rank Countdown Reveal ----------
+function RankReveal({ p, community }) {
+  const reduced = useReducedMotion();
+  const total = p.totalMembers || community.members || Math.max(p.rank + 25, 50);
+  const startFrom = Math.min(total, Math.max(p.rank + 40, Math.min(total, p.rank + 85)));
+  const [shown, setShown] = React.useState(reduced ? p.rank : startFrom);
+  const [landed, setLanded] = React.useState(!!reduced);
+
+  React.useEffect(() => {
+    if (reduced) {
+      setShown(p.rank);
+      setLanded(true);
+      return;
+    }
+    setShown(startFrom);
+    setLanded(false);
+    const delayMs = 220;
+    const duration = 900;
+    let raf = 0;
+    const timer = window.setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        const prog = Math.min(1, (now - t0) / duration);
+        const eased = 1 - (1 - prog) ** 3;
+        const val = Math.round(startFrom - (startFrom - p.rank) * eased);
+        setShown(val);
+        if (prog < 1) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          setShown(p.rank);
+          setLanded(true);
+        }
+      };
+      raf = requestAnimationFrame(tick);
+    }, delayMs);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [p.rank, startFrom, reduced]);
+
+  return (
+    <>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.08 }}
+      >
+        Where you land.
+      </motion.p>
+
+      <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+        {!reduced && landed && (
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: 0.55, opacity: 0.85 }}
+            animate={{ scale: 1.9, opacity: 0 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: 'absolute',
+              width: '120px',
+              height: '120px',
+              borderRadius: '50%',
+              border: `2.5px solid ${p.rank <= 3 ? 'var(--lime)' : 'var(--green)'}`,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        <motion.p
+          className="big lime"
+          style={{ fontSize: 'clamp(80px, 25vw, 136px)', fontVariantNumeric: 'tabular-nums' }}
+          initial={reduced ? false : { opacity: 0, y: 18 }}
+          animate={
+            landed && !reduced
+              ? { opacity: 1, y: 0, scale: [1, 1.11, 1] }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={
+            landed && !reduced
+              ? { scale: { duration: 0.38, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.25 } }
+              : { duration: 0.3, delay: 0.14 }
+          }
+        >
+          #{shown}
+        </motion.p>
+      </div>
+
+      <motion.p
+        className="ln"
+        style={{ fontSize: '28px' }}
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.38 }}
+      >
+        of {fmt(total)} active members.
+      </motion.p>
+      <motion.p
+        className="sf"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 1.18 }}
+      >
+        {fmt(p.n)} messages put you there.
+      </motion.p>
+    </>
+  );
+}
+
+// ---------- Archetype Stamp + Corkboard Slap Reveal ----------
+function ArchetypeReveal({ p }) {
+  const reduced = useReducedMotion();
+  const words = p.id.split(' ');
+  const noteColors = [
+    ['#0A0A0A', '#fff', '#fff'],
+    ['#fff', '#0A0A0A', '#0A0A0A'],
+    ['#19C968', '#0A0A0A', '#0A0A0A'],
+  ];
+  const positions = [
+    [0, 0, -3],
+    ['min(140px, calc(100% - 168px))', 60, 2.5],
+    [8, 150, -2],
+  ];
+
+  return (
+    <>
+      <div className="ghost" aria-hidden="true">03</div>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.08 }}
+      >
+        You show up as
+      </motion.p>
+
+      <h2 style={{ margin: '12px 0 0' }}>
+        <motion.span
+          className="ln"
+          style={{ display: 'block', margin: '0', fontSize: '30px' }}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.16 }}
+        >
+          The
+        </motion.span>
+        {words.map((w, i) => (
+          <motion.span
+            key={i}
+            className="ln"
+            style={{ display: 'block', margin: '2px 0 0', fontSize: 'clamp(42px, 12.5vw, 62px)', transformOrigin: 'center center' }}
+            initial={reduced ? false : { opacity: 0, scale: 1.32, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 24, delay: 0.28 + i * 0.11 }}
+          >
+            {w}
+          </motion.span>
+        ))}
+      </h2>
+
+      {p.id2 && (
+        <motion.span
+          className="pill"
+          initial={reduced ? false : { opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3, delay: 0.52 }}
+        >
+          Also a {p.id2.toLowerCase()}
+        </motion.span>
+      )}
+      {p.tagline && (
+        <motion.p
+          className="sf"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.46 + words.length * 0.08 }}
+        >
+          {p.tagline}
+        </motion.p>
+      )}
+
+      <div className="notes">
+        {p.ev.slice(0, 3).map((e, k) => {
+          const [x, y, rot] = positions[k];
+          const [bg, fg, pin] = noteColors[k];
+          return (
+            <motion.div
+              key={k}
+              style={{ position: 'absolute', left: x, top: y }}
+              initial={reduced ? false : { opacity: 0, scale: 1.24, y: -22, rotate: rot * 2.6 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 22, delay: 0.56 + k * 0.14 }}
+            >
+              <div
+                className="note"
+                style={{
+                  position: 'relative',
+                  left: 0,
+                  top: 0,
+                  '--rot': `${rot}deg`,
+                  background: bg,
+                  color: fg,
+                  '--pin': pin,
+                }}
+              >
+                <i></i>
+                <b>{typeof e[0] === 'number' ? fmt(e[0]) : e[0]}</b>
+                <span>{e[1]}</span>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // ---------- chat-mate reveal (Variant #1 + #4: Magnetic Collision + Mutual/One-Sided) ----------
 function ChatMateReveal({ p }) {
   const reduced = useReducedMotion();
@@ -1367,8 +1825,8 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
   const list = (stats && stats.length ? stats : []).slice(0, 4);
   const LIME = '#DFFF3A', MUT = '#9DBBAE';
 
-  const DISPLAY = 'Bricolage Grotesque, system-ui, sans-serif';
-  const SANS = 'DM Sans, system-ui, sans-serif';
+  const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
+  const SANS = '"DM Sans", system-ui, sans-serif';
 
   const fitFont = (weight, start, text, maxW, family = DISPLAY) => {
     let size = start;
@@ -1423,8 +1881,9 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
     x.fillStyle = glow2; x.fillRect(0, 0, W, H);
     x.font = `800 520px ${DISPLAY}`;
     x.strokeStyle = 'rgba(255,255,255,0.13)'; x.lineWidth = 2;
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    x.strokeText('26', W - 430, H - 260);
+    x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+    x.strokeText('26', W - 72, H - 260);
+    x.textAlign = 'left';
   };
   const statGrid = (x0, y0, colW, rowH, center) => {
     list.forEach((st, idx) => {

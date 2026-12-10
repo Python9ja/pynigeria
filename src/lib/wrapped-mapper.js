@@ -47,6 +47,7 @@ function buildVoice(fp) {
   if (fp.github_links > 0) voice.push(['GitHub links', fp.github_links]);
   if (fp.edited_messages > 0) voice.push(['Edited messages', fp.edited_messages]);
   if (fp.chat_revivals > 0) voice.push(['Chats revived', fp.chat_revivals]);
+  voice.sort((a, b) => b[1] - a[1]);
   return voice;
 }
 
@@ -125,9 +126,11 @@ export function mapMemberData(raw) {
     : null;
 
   const ev = [];
-  if (fp.links_shared > 0) ev.push([fp.links_shared, 'Links shared']);
-  if (fp.media_shared > 0) ev.push([fp.media_shared, 'Media shared']);
-  if (fp.chat_revivals > 0) ev.push([fp.chat_revivals, 'Chat revivals']);
+  if (typeof fp.rank === 'number' && fp.rank > 0) ev.push([`#${fp.rank}`, 'Community rank']);
+  if (fp.active_days > 0) ev.push([fp.active_days, fp.active_days === 1 ? 'Active day' : 'Active days']);
+  if (typeof fp.longest_streak === 'number' && fp.longest_streak > 1) ev.push([`${fp.longest_streak}d`, 'Longest streak']);
+  if (ev.length < 3 && fp.messages > 0) ev.push([fp.messages, 'Messages']);
+  if (ev.length < 3 && countNonZero(monthly) > 0) ev.push([countNonZero(monthly), 'Active months']);
 
   const voice = buildVoice(fp);
 
