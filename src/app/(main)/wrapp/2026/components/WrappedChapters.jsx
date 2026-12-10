@@ -161,16 +161,9 @@ function buildBeats(p, community, cb) {
     ));
   }
 
-  // Community: first message of 2026
+  // Community: first message of 2026 (WhatsApp dark-mode incoming group bubble)
   if (community.firstMessage2026) {
-    const f = community.firstMessage2026;
-    add(0, 'green', (
-      <>
-        <p className="k r" style={{ '--d': '.1s' }}>00:01 · 1 January</p>
-        <p className="ln r" style={{ fontSize: '34px', '--d': '.3s' }}>&ldquo;{f.text}&rdquo;</p>
-        <p className="sf r" style={{ '--d': '.55s' }}>&mdash; {f.sender}, the very first message of 2026.</p>
-      </>
-    ));
+    add(0, 'green', <CommunityFirstMessageReveal message={community.firstMessage2026} />);
   }
 
   // Community: group name history
@@ -560,23 +553,8 @@ function buildBeats(p, community, cb) {
   }
 
   if (p.firstMessage) {
-  // First & last message
-  add(3, 'aura', (
-    <>
-      <p className="k r" style={{ '--d': '.1s' }}>Where it all began.</p>
-      <div className="row r" style={{ '--d': '.25s' }}>
-        <span className="n">1</span>
-        <span className="t">{p.firstMessage}</span>
-        <span className="v">&#10024;</span>
-      </div>
-      {p.lastMessage && (<><p className="k r" style={{ '--d': '.45s', marginTop: 20 }}>And how it ended.</p>
-      <div className="row r" style={{ '--d': '.6s' }}>
-        <span className="n">2</span>
-        <span className="t">{p.lastMessage}</span>
-        <span className="v">&#127881;</span>
-      </div></>)}
-    </>
-  ));
+    // First & last message (WhatsApp dark-mode chat bubbles)
+    add(3, 'aura', <FirstLastChatReveal firstMessage={p.firstMessage} lastMessage={p.lastMessage} />);
   }
 
   // Standout moments (project)
@@ -879,6 +857,297 @@ function shortDay(str, yrSuffix) {
   const m2 = String(str).match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+\d{4})?$/);
   if (m2) return `${m2[1]} ${m2[2].slice(0, 3)} ${yrSuffix}`;
   return `${str} ${yrSuffix}`;
+}
+
+const WA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function parseChatEntry(raw) {
+  if (!raw || typeof raw !== 'string') return { dateLabel: null, time: null, text: '' };
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?\s*[—–-]\s*([\s\S]+)$/);
+  if (!m) return { dateLabel: null, time: null, text: raw.trim() };
+  const yr = m[1];
+  const mo = WA_MONTHS[parseInt(m[2], 10) - 1] || m[2];
+  const dy = parseInt(m[3], 10);
+  const time = m[4] || null;
+  let text = m[5].trim();
+  if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith('“') && text.endsWith('”'))) {
+    text = text.slice(1, -1).trim();
+  }
+  return { dateLabel: `${dy} ${mo} ${yr}`, time, text };
+}
+
+function WhatsAppDoubleTick() {
+  return (
+    <svg
+      width="16"
+      height="11"
+      viewBox="0 0 16 11"
+      fill="none"
+      aria-hidden="true"
+      style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
+    >
+      <path
+        d="M11.071 0.653a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-2.405-2.272a.463.463 0 0 0-.336-.146.47.47 0 0 0-.343.146l-.311.31a.445.445 0 0 0-.14.337c0 .136.047.25.14.343l2.996 2.996a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.672-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.363-.273Zm3.6 0a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-1.088-1.028-.675.833 1.482 1.482a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.672-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.371-.246Z"
+        fill="#53BDEB"
+      />
+    </svg>
+  );
+}
+
+function WhatsAppBubble({ entry, delay, reduced }) {
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 12 }}>
+      {entry.dateLabel && (
+        <motion.span
+          initial={reduced ? false : { opacity: 0, y: 6, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.28, delay }}
+          style={{
+            display: 'inline-block',
+            background: 'rgba(11, 20, 26, 0.72)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            color: '#D1D7DB',
+            fontSize: '12px',
+            fontWeight: 600,
+            letterSpacing: '0.01em',
+            padding: '4px 12px',
+            borderRadius: '8px',
+            marginBottom: '10px',
+            backdropFilter: 'blur(6px)',
+          }}
+        >
+          {entry.dateLabel}
+        </motion.span>
+      )}
+
+      <motion.div
+        initial={reduced ? false : { opacity: 0, scale: 0.9, y: 12, x: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 26, delay: delay + 0.1 }}
+        style={{
+          position: 'relative',
+          alignSelf: 'flex-end',
+          maxWidth: '92%',
+          minWidth: '150px',
+          marginRight: '8px',
+          background: '#005C4B',
+          color: '#E9EDEF',
+          borderRadius: '12px 0 12px 12px',
+          padding: '10px 14px 8px',
+          textAlign: 'left',
+          boxShadow: '0 10px 26px rgba(4, 26, 20, 0.36)',
+          border: '1px solid rgba(255, 255, 255, 0.07)',
+          transformOrigin: 'right top',
+        }}
+      >
+        <svg
+          width="9"
+          height="13"
+          viewBox="0 0 9 13"
+          aria-hidden="true"
+          style={{ position: 'absolute', top: -1, right: -8, display: 'block' }}
+        >
+          <path d="M0 0h8.5c.6 0 .8.7.4 1.1L0 12V0Z" fill="#005C4B" />
+        </svg>
+
+        <p
+          style={{
+            margin: 0,
+            fontSize: '15.5px',
+            lineHeight: 1.4,
+            fontWeight: 500,
+            color: '#E9EDEF',
+            wordBreak: 'break-word',
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {entry.text}
+        </p>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: '4px',
+            marginTop: '5px',
+          }}
+        >
+          {entry.time && (
+            <span
+              style={{
+                fontSize: '11px',
+                lineHeight: 1,
+                color: 'rgba(233, 237, 239, 0.68)',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {entry.time}
+            </span>
+          )}
+          <WhatsAppDoubleTick />
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function CommunityFirstMessageReveal({ message }) {
+  const reduced = useReducedMotion();
+  const time = message.time || '00:01';
+  const dateLabel = message.date
+    ? parseChatEntry(`${message.date} — x`).dateLabel || '1 Jan 2026'
+    : '1 Jan 2026';
+
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <motion.span
+        initial={reduced ? false : { opacity: 0, y: 6, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.28, delay: 0.08 }}
+        style={{
+          display: 'inline-block',
+          background: 'rgba(11, 20, 26, 0.86)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          color: '#E9EDEF',
+          fontSize: '12px',
+          fontWeight: 600,
+          letterSpacing: '0.01em',
+          padding: '5px 13px',
+          borderRadius: '8px',
+          marginBottom: '16px',
+          boxShadow: '0 4px 14px rgba(6, 40, 31, 0.16)',
+        }}
+      >
+        {dateLabel}
+      </motion.span>
+
+      <motion.div
+        initial={reduced ? false : { opacity: 0, scale: 0.9, y: 12, x: -12 }}
+        animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 26, delay: 0.22 }}
+        style={{
+          position: 'relative',
+          alignSelf: 'flex-start',
+          maxWidth: '94%',
+          minWidth: '210px',
+          marginLeft: '10px',
+          background: '#202C33',
+          color: '#E9EDEF',
+          borderRadius: '0 14px 14px 14px',
+          padding: '12px 16px 10px',
+          textAlign: 'left',
+          boxShadow: '0 16px 34px rgba(6, 40, 31, 0.28)',
+          border: '1px solid rgba(255, 255, 255, 0.07)',
+          transformOrigin: 'left top',
+        }}
+      >
+        <svg
+          width="9"
+          height="13"
+          viewBox="0 0 9 13"
+          aria-hidden="true"
+          style={{ position: 'absolute', top: -1, left: -8, display: 'block' }}
+        >
+          <path d="M9 0H.5C-.1 0-.3.7.1 1.1L9 12V0Z" fill="#202C33" />
+        </svg>
+
+        {message.sender && (
+          <p
+            style={{
+              margin: '0 0 5px',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              color: '#DFFF3A',
+              letterSpacing: '0.01em',
+            }}
+          >
+            {message.sender}
+          </p>
+        )}
+
+        <p
+          style={{
+            margin: 0,
+            fontSize: '20px',
+            lineHeight: 1.38,
+            fontWeight: 500,
+            color: '#E9EDEF',
+            wordBreak: 'break-word',
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {message.text}
+        </p>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            marginTop: '6px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11.5px',
+              lineHeight: 1,
+              color: 'rgba(233, 237, 239, 0.65)',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {time}
+          </span>
+        </div>
+      </motion.div>
+
+      <motion.p
+        className="sf"
+        style={{ marginTop: 22 }}
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.46 }}
+      >
+        The very first message of 2026.
+      </motion.p>
+    </div>
+  );
+}
+
+function FirstLastChatReveal({ firstMessage, lastMessage }) {
+  const reduced = useReducedMotion();
+  const first = parseChatEntry(firstMessage);
+  const last = lastMessage ? parseChatEntry(lastMessage) : null;
+
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, delay: 0.05 }}
+      >
+        Where it all began.
+      </motion.p>
+
+      <WhatsAppBubble entry={first} delay={0.18} reduced={reduced} />
+
+      {last && (
+        <>
+          <motion.p
+            className="k"
+            style={{ marginTop: 26 }}
+            initial={reduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, delay: 0.62 }}
+          >
+            And how it ended.
+          </motion.p>
+          <WhatsAppBubble entry={last} delay={0.74} reduced={reduced} />
+        </>
+      )}
+    </div>
+  );
 }
 
 // ---------- Loudest Ten: #10 -> #1 Countdown + Racing Bars + Heavy #1 Drop & Lime Flash ----------
