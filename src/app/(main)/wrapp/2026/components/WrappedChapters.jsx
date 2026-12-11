@@ -749,8 +749,13 @@ function buildBeats(p, community, cb) {
 
   intro(4, 'forest', 'The finale', 'Your year, wrapped up and ready to share.');
   add(4, 'forest', (
-    <FlexCard member={p} community={community} stats={p.flexStats && p.flexStats.length ? p.flexStats : cs} />
-  ));
+    <FlexCard
+      member={p}
+      community={community}
+      stats={p.flexStats && p.flexStats.length ? p.flexStats : cs}
+      onUnwrap={cb.onPackUnwrap}
+    />
+  ), { gate: 'pack' });
 
   if (p.summary) {
   // One-line summary
@@ -2083,6 +2088,7 @@ function YearCalendar({ days }) {
 let flexNameOverride = '';
 let flexDesign = 'classic';
 let flexAvatar = null;
+let flexUnwrapped = false;
 
 function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classic', avatar = null, community = null, yoy = null, personal = null }) {
   const W = 1080, H = 1920;
@@ -2283,7 +2289,13 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
 }
 
 // ---------- flex card (finale) ----------
-function FlexCard({ member, community, stats }) {
+function FlexCard({ member, community, stats, onUnwrap }) {
+  const reduced = useReducedMotion();
+  const [phase, setPhase] = React.useState(() => (flexUnwrapped ? 'open' : 'sealed'));
+  const [taps, setTaps] = React.useState(0);
+  const [dragPct, setDragPct] = React.useState(0);
+  const [shakeKey, setShakeKey] = React.useState(0);
+  const dragRef = React.useRef(null);
   const [name, setName] = React.useState(flexNameOverride || member.name || '');
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const needsName = member.isNamed === false;
@@ -2293,12 +2305,94 @@ function FlexCard({ member, community, stats }) {
   const [avatarUrl, setAvatarUrl] = React.useState(() => (flexAvatar && flexAvatar.src ? flexAvatar.src : ''));
   const fileRef = React.useRef(null);
   const blobUrlRef = React.useRef('');
+  const timersRef = React.useRef([]);
 
   React.useEffect(() => {
     return () => {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+      timersRef.current.forEach((id) => clearTimeout(id));
     };
   }, []);
+
+  const triggerOpen = React.useCallback(() => {
+    if (phase !== 'sealed') return;
+    flexUnwrapped = true;
+    setTaps(3);
+    setDragPct(0);
+    setPhase('ripping');
+    if (reduced) {
+      if (onUnwrap) onUnwrap();
+      setPhase('open');
+      return;
+    }
+    const tUnlock = setTimeout(() => { if (onUnwrap) onUnwrap(); }, 460);
+    const tDone = setTimeout(() => setPhase('open'), 680);
+    timersRef.current.push(tUnlock, tDone);
+  }, [onUnwrap, phase, reduced]);
+
+  const advanceRip = React.useCallback(() => {
+    if (phase !== 'sealed') return;
+    const nextTaps = taps + 1;
+    if (nextTaps >= 3) {
+      triggerOpen();
+      return;
+    }
+    setTaps(nextTaps);
+    setShakeKey((k) => k + 1);
+  }, [phase, taps, triggerOpen]);
+
+  const onPackPointerDown = (e) => {
+    if (phase !== 'sealed') return;
+    e.stopPropagation();
+    dragRef.current = { x0: e.clientX, moved: false };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  };
+
+  const onPackPointerMove = (e) => {
+    if (phase !== 'sealed' || !dragRef.current) return;
+    e.stopPropagation();
+    const dx = e.clientX - dragRef.current.x0;
+    if (Math.abs(dx) > 8) {
+      dragRef.current.moved = true;
+      setDragPct(Math.min(1, taps / 3 + Math.abs(dx) / 195));
+    }
+  };
+
+  const onPackPointerUp = (e) => {
+    if (phase !== 'sealed' || !dragRef.current) return;
+    e.stopPropagation();
+    const dx = e.clientX - dragRef.current.x0;
+    const wasDrag = dragRef.current.moved && Math.abs(dx) > 16;
+    dragRef.current = null;
+    if (!wasDrag) {
+      setDragPct(0);
+      advanceRip();
+      return;
+    }
+    const finalPct = Math.min(1, taps / 3 + Math.abs(dx) / 195);
+    setDragPct(0);
+    if (finalPct >= 0.62) {
+      triggerOpen();
+    } else {
+      const stepped = Math.min(2, Math.max(taps + 1, Math.round(finalPct * 3)));
+      setTaps(stepped);
+      setShakeKey((k) => k + 1);
+    }
+  };
+
+  const onPackPointerCancel = (e) => {
+    e.stopPropagation();
+    dragRef.current = null;
+    setDragPct(0);
+  };
+
+  const ripPct = phase !== 'sealed' ? 1 : Math.min(1, Math.max(taps / 3, dragPct));
+  const editionTag = member.rank ? `NO. ${String(member.rank).padStart(3, '0')}` : '2026 ED.';
+  const promptText = taps === 0
+    ? 'Swipe across or tap 3× to unwrap'
+    : taps === 1
+      ? 'Keep tearing — 2 more rips'
+      : 'Almost out — 1 more rip!';
 
   React.useEffect(() => {
     if (!sheetOpen) return;
@@ -2440,92 +2534,233 @@ function FlexCard({ member, community, stats }) {
       )
     : null;
 
+  const isOpen = phase === 'open';
+  const isRipping = phase === 'ripping';
+  const isSealed = phase === 'sealed';
+
   return (
     <>
-      <p className="k r" style={{ '--d': '.08s' }}>Your 2026, summed up.</p>
-      <div className={`card card-${design} r`} style={{ marginTop: '16px', '--d': '.22s' }}>
-        <span className="g" aria-hidden="true">26</span>
-        {design === 'community' ? (
-          <>
-            <small>Python 9ja Community</small>
-            <div className="card-title">2026 WRAPPED</div>
-            {avatarEl}
-            <b>{displayName}</b>
-            <u>The {member.id}</u>
-            <div className="cs">
-              {stats.slice(0, 4).map((x, idx) => (
-                <div key={idx}>
-                  <strong>{x[0]}</strong>
-                  <em>{x[1]}</em>
-                </div>
-              ))}
-            </div>
-            <p className="ft">
-              One of {community.members ? `${fmt(community.members)} active members · ` : ''}{fmt(community.msgs)} messages
-            </p>
-          </>
-        ) : design === 'poster' ? (
-          <>
-            <small>Python 9ja · 2026</small>
-            <div className="poster-arch">The {member.id}</div>
-            <div className="poster-big">{firstStat[0]}</div>
-            <div className="poster-lab">{firstStat[1]}</div>
-            {yoyPct !== null && (
-              <span className="poster-yoy">
-                {fmt(member.yoy.messages)} → {fmt(member.n)} ({yoyPct >= 0 ? `+${yoyPct}%` : `${yoyPct}%`})
-              </span>
-            )}
-            <div className="poster-foot">
+      <p className="k r" style={{ '--d': '.08s' }}>
+        {isSealed ? 'Unwrap your 2026 card.' : 'Your 2026, summed up.'}
+      </p>
+
+      <div className="pack-stage">
+        <motion.div
+          className={`card card-${design}`}
+          initial={false}
+          animate={
+            isSealed
+              ? { scale: 0.93, y: 12, opacity: 0.2 }
+              : isRipping
+                ? { scale: [0.93, 1.03, 1], y: [14, -6, 0], opacity: 1 }
+                : { scale: 1, y: 0, opacity: 1 }
+          }
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { type: 'spring', stiffness: 320, damping: 24, delay: isRipping ? 0.14 : 0 }
+          }
+        >
+          <span className="g" aria-hidden="true">26</span>
+          {design === 'community' ? (
+            <>
+              <small>Python 9ja Community</small>
+              <div className="card-title">2026 WRAPPED</div>
+              {avatarEl}
               <b>{displayName}</b>
-              {avatarEl}
+              <u>The {member.id}</u>
+              <div className="cs">
+                {stats.slice(0, 4).map((x, idx) => (
+                  <div key={idx}>
+                    <strong>{x[0]}</strong>
+                    <em>{x[1]}</em>
+                  </div>
+                ))}
+              </div>
+              <p className="ft">
+                One of {community.members ? `${fmt(community.members)} active members · ` : ''}{fmt(community.msgs)} messages
+              </p>
+            </>
+          ) : design === 'poster' ? (
+            <>
+              <small>Python 9ja · 2026</small>
+              <div className="poster-arch">The {member.id}</div>
+              <div className="poster-big">{firstStat[0]}</div>
+              <div className="poster-lab">{firstStat[1]}</div>
+              {yoyPct !== null && (
+                <span className="poster-yoy">
+                  {fmt(member.yoy.messages)} → {fmt(member.n)} ({yoyPct >= 0 ? `+${yoyPct}%` : `${yoyPct}%`})
+                </span>
+              )}
+              <div className="poster-foot">
+                <b>{displayName}</b>
+                {avatarEl}
+              </div>
+              <p className="ft">Python 9ja 2026 · {fmt(community.msgs)} messages</p>
+            </>
+          ) : (
+            <>
+              <div className="card-head">
+                <small>My Python 9ja 2026</small>
+                {avatarEl}
+              </div>
+              <b>{displayName}</b>
+              <u>The {member.id}</u>
+              <div className="cs">
+                {stats.slice(0, 4).map((x, idx) => (
+                  <div key={idx}>
+                    <strong>{x[0]}</strong>
+                    <em>{x[1]}</em>
+                  </div>
+                ))}
+              </div>
+              <p className="ft">
+                Python 9ja in 2026: {fmt(community.msgs)} messages{community.topTopic ? `, top topic ${community.topTopic}` : ''}
+              </p>
+            </>
+          )}
+        </motion.div>
+
+        {!isOpen && (
+          <motion.div
+            key={`pack-${shakeKey}`}
+            role="button"
+            tabIndex={0}
+            aria-label={promptText}
+            className="pack-wrap interactive"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            onPointerDown={onPackPointerDown}
+            onPointerMove={onPackPointerMove}
+            onPointerUp={onPackPointerUp}
+            onPointerCancel={onPackPointerCancel}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                advanceRip();
+              }
+            }}
+            initial={shakeKey > 0 && !reduced ? { x: -5, rotate: -1.4 } : false}
+            animate={shakeKey > 0 && !reduced ? { x: [5, -4, 2, 0], rotate: [1.2, -0.8, 0.4, 0] } : { x: 0, rotate: 0 }}
+            transition={{ duration: 0.28 }}
+          >
+            {/* Top foil cap */}
+            <motion.div
+              className="pack-cap"
+              animate={
+                isRipping
+                  ? { x: 88, y: -155, rotate: 24, opacity: 0 }
+                  : { x: ripPct * 6, y: -ripPct * 11, rotate: -ripPct * 7, opacity: 1 }
+              }
+              transition={
+                isRipping
+                  ? { duration: 0.54, ease: [0.22, 1, 0.36, 1] }
+                  : { type: 'spring', stiffness: 360, damping: 24 }
+              }
+            >
+              <div className="pack-crimp pack-crimp-top" aria-hidden="true" />
+              <span className="pack-cap-meta">Python 9ja · 2026</span>
+              <span className="pack-cap-ed">{editionTag}</span>
+            </motion.div>
+
+            {/* Tear seam + glowing lime crack + pull tab */}
+            <div className="pack-seam" aria-hidden="true">
+              {!isRipping && <div className="pack-seam-dash" />}
+              <motion.div
+                className="pack-seam-tear"
+                animate={
+                  isRipping
+                    ? { width: '100%', scaleY: [1, 4.5, 0], opacity: [1, 1, 0] }
+                    : { width: `${Math.max(8, ripPct * 100)}%`, scaleY: 1, opacity: ripPct > 0 ? 1 : 0.72 }
+                }
+                transition={
+                  isRipping
+                    ? { duration: 0.42, ease: 'easeOut' }
+                    : { type: 'spring', stiffness: 420, damping: 28 }
+                }
+              />
+              {!isRipping && (
+                <motion.span
+                  className="pack-tab"
+                  animate={{ left: `${Math.max(10, Math.min(92, ripPct * 100))}%` }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                >
+                  »
+                </motion.span>
+              )}
             </div>
-            <p className="ft">Python 9ja 2026 · {fmt(community.msgs)} messages</p>
-          </>
-        ) : (
-          <>
-            <div className="card-head">
-              <small>My Python 9ja 2026</small>
-              {avatarEl}
-            </div>
-            <b>{displayName}</b>
-            <u>The {member.id}</u>
-            <div className="cs">
-              {stats.slice(0, 4).map((x, idx) => (
-                <div key={idx}>
-                  <strong>{x[0]}</strong>
-                  <em>{x[1]}</em>
-                </div>
-              ))}
-            </div>
-            <p className="ft">
-              Python 9ja in 2026: {fmt(community.msgs)} messages{community.topTopic ? `, top topic ${community.topTopic}` : ''}
-            </p>
-          </>
+
+            {/* Bottom foil pouch */}
+            <motion.div
+              className="pack-pouch"
+              animate={
+                isRipping
+                  ? { y: 120, scale: 0.94, opacity: 0 }
+                  : { y: 0, scale: 1, opacity: 1 }
+              }
+              transition={
+                isRipping
+                  ? { duration: 0.52, delay: 0.05, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.2 }
+              }
+            >
+              <div className="pack-sheen" aria-hidden="true" />
+              <div className="pack-emblem">
+                <span className="pack-26">26</span>
+                <span className="pack-title">WRAPPED</span>
+                <span className="pack-sub">1 Collectible Card Inside</span>
+                {member.isNamed !== false && (
+                  <span className="pack-for">Sealed for {member.name}</span>
+                )}
+              </div>
+              <div className="pack-crimp pack-crimp-bot" aria-hidden="true" />
+            </motion.div>
+          </motion.div>
         )}
       </div>
 
-      <div className="flex-actions r" style={{ '--d': '.42s' }}>
-        <button
-          type="button"
-          className="flex-dl"
-          onClick={(e) => {
-            e.stopPropagation();
-            drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs, design, avatar: avatarImg, community, yoy: member.yoy, personal: member.n });
-          }}
-        >
-          ⬇ Download PNG
-        </button>
-        <button
-          type="button"
-          className="flex-cust"
-          onClick={(e) => { e.stopPropagation(); setSheetOpen(true); }}
-        >
-          {needsName && !name.trim() ? '✎ Add name / style' : 'Customize'}
-        </button>
-      </div>
-      <p className="flex-hint r" style={{ '--d': '.52s' }}>
-        Style: {design[0].toUpperCase() + design.slice(1)} · Ready to share anywhere.
-      </p>
+      {isOpen ? (
+        <>
+          <motion.div
+            className="flex-actions"
+            initial={reduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32 }}
+          >
+            <button
+              type="button"
+              className="flex-dl"
+              onClick={(e) => {
+                e.stopPropagation();
+                drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs, design, avatar: avatarImg, community, yoy: member.yoy, personal: member.n });
+              }}
+            >
+              ⬇ Download PNG
+            </button>
+            <button
+              type="button"
+              className="flex-cust"
+              onClick={(e) => { e.stopPropagation(); setSheetOpen(true); }}
+            >
+              {needsName && !name.trim() ? '✎ Add name / style' : 'Customize'}
+            </button>
+          </motion.div>
+          <p className="flex-hint">
+            Style: {design[0].toUpperCase() + design.slice(1)} · Ready to share anywhere.
+          </p>
+        </>
+      ) : (
+        <div className="pack-hud">
+          <div className="pack-dots" aria-hidden="true">
+            {[0, 1, 2].map((idx) => (
+              <span key={idx} className={`pack-dot${taps > idx || ripPct >= (idx + 1) / 3 ? ' on' : ''}`} />
+            ))}
+          </div>
+          <p className="pack-cta">{isRipping ? 'Unwrapping…' : promptText}</p>
+        </div>
+      )}
       {sheet}
     </>
   );
@@ -2545,15 +2780,21 @@ export function WrappedChapters() {
   const bodyRef = React.useRef(null);
   const [i, setI] = React.useState(0);
   const [quizAnswered, setQuizAnswered] = React.useState(false);
+  const [packUnwrapped, setPackUnwrapped] = React.useState(false);
 
   React.useEffect(() => {
     setQuizAnswered(false);
+    setPackUnwrapped(false);
+    flexUnwrapped = false;
   }, [currentMember.key]);
 
   const onQuizAnswer = React.useCallback(() => setQuizAnswered(true), []);
+  const onPackUnwrap = React.useCallback(() => setPackUnwrapped(true), []);
 
   const replay = React.useCallback(() => {
     setQuizAnswered(false);
+    setPackUnwrapped(false);
+    flexUnwrapped = false;
     setI(0);
   }, []);
 
@@ -2561,6 +2802,8 @@ export function WrappedChapters() {
     const idx = members.findIndex((m) => m.key === currentMember.key);
     const nextKey = members[(idx + 1) % members.length].key;
     setQuizAnswered(false);
+    setPackUnwrapped(false);
+    flexUnwrapped = false;
     setMemberKey(nextKey);
     setI(0);
   }, [currentMember.key, members, setMemberKey]);
@@ -2577,22 +2820,25 @@ export function WrappedChapters() {
     flexNameOverride = '';
     flexDesign = 'classic';
     flexAvatar = null;
+    flexUnwrapped = false;
     try { sessionStorage.removeItem('wrapped_hash'); } catch (e) { /* ignore */ }
     router.push('/wrapp/phone');
   }, [router]);
 
   const beats = React.useMemo(
-    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap, onDownload, onTryAnother, onQuizAnswer, canSwap: members.length > 1 }),
-    [currentMember, community, replay, swap, onDownload, onTryAnother, onQuizAnswer]
+    () => buildBeats(currentMember, community, { onReplay: replay, onSwap: swap, onDownload, onTryAnother, onQuizAnswer, onPackUnwrap, canSwap: members.length > 1 }),
+    [currentMember, community, replay, swap, onDownload, onTryAnother, onQuizAnswer, onPackUnwrap]
   );
 
   const cur = beats[i];
   const quizLocked = !!(cur && cur.gate === 'quiz' && !quizAnswered);
+  const packLocked = !!(cur && cur.gate === 'pack' && !packUnwrapped);
+  const slideLocked = quizLocked || packLocked;
 
   const next = React.useCallback(() => {
-    if (quizLocked) return;
+    if (slideLocked) return;
     setI((v) => Math.min(v + 1, beats.length - 1));
-  }, [beats.length, quizLocked]);
+  }, [beats.length, slideLocked]);
   const prev = React.useCallback(() => setI((v) => Math.max(v - 1, 0)), []);
 
   React.useEffect(() => {
@@ -2755,7 +3001,7 @@ export function WrappedChapters() {
               <div className="in" key={`${currentMember.key}-${i}`}>{cur ? cur.html : null}</div>
             </div>
           </div>
-          {i < beats.length - 1 && !quizLocked && (
+          {i < beats.length - 1 && !slideLocked && (
             <button className="nx" type="button" aria-label="Next slide" onClick={next}>
               →
             </button>
