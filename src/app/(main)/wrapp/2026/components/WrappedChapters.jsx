@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { useWrapped } from '../../../../../context/WrappedContext';
 import '../wrapped.css';
 import MusicPlayer from './MusicPlayer';
@@ -2193,26 +2193,55 @@ function MateQuiz({ options, onAnswer }) {
 // ---------- year calendar (per-member day series) ----------
 function YearCalendar({ days }) {
   const [active, setActive] = React.useState(null);
-  if (!days || !days.length) return null;
   const COLS = 18;
-  const rows = Math.ceil(days.length / COLS);
-  const nums = days.filter((d) => typeof d === 'number');
-  const max = Math.max(...nums, 1);
-  const color = (v) => {
-    if (v === null || v === undefined) return 'rgba(255,255,255,0.07)';
-    if (v === 0) return 'rgba(255,255,255,0.14)';
-    const t = v / max;
-    if (t < 0.02) return '#14401F';
-    if (t < 0.08) return '#1B5E2B';
-    if (t < 0.25) return '#19C968';
-    if (t < 0.6) return '#4ADE80';
-    return '#DFFF3A';
+
+  const { max, rows, cells } = React.useMemo(() => {
+    if (!days || !days.length) return { max: 1, rows: 0, cells: [] };
+    const nums = days.filter((d) => typeof d === 'number');
+    const mx = Math.max(...nums, 1);
+    const getColor = (v) => {
+      if (v === null || v === undefined) return 'rgba(255,255,255,0.07)';
+      if (v === 0) return 'rgba(255,255,255,0.14)';
+      const t = v / mx;
+      if (t < 0.02) return '#14401F';
+      if (t < 0.08) return '#1B5E2B';
+      if (t < 0.25) return '#19C968';
+      if (t < 0.6) return '#4ADE80';
+      return '#DFFF3A';
+    };
+    const built = days.map((v, i) => {
+      const dt = new Date(Date.UTC(2026, 0, 1 + i));
+      const label = `${MN[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+      const t = typeof v === 'number' && v > 0 ? v / mx : 0;
+      const isPeak = t >= 0.6;
+      const isMid = t > 0 && !isPeak;
+      const baseCls = `cal-cell${isPeak ? ' cal-peak' : isMid ? ' cal-active' : ''}`;
+      const stagger = ((i * 37) % 17) * 0.18;
+      const dur = (isPeak ? 2.3 : 2.9) + ((i * 13) % 7) * 0.22;
+      const inDelay = Math.min(0.55, (i / days.length) * 0.55);
+      const style = {
+        background: getColor(v),
+        ...(isPeak || isMid
+          ? { '--in-d': `${inDelay.toFixed(2)}s`, '--pulse-d': `${(inDelay + stagger).toFixed(2)}s`, '--dur': `${dur.toFixed(2)}s` }
+          : null),
+      };
+      const aria = `${label}: ${typeof v === 'number' ? `${fmt(v)} messages` : 'no data'}`;
+      return { label, baseCls, style, aria };
+    });
+    return { max: mx, rows: Math.ceil(days.length / COLS), cells: built };
+  }, [days]);
+
+  if (!cells.length) return null;
+
+  const idxFromTarget = (target) => {
+    const btn = target && target.closest ? target.closest('button[data-idx]') : null;
+    if (!btn) return null;
+    const n = Number(btn.dataset.idx);
+    return Number.isFinite(n) ? n : null;
   };
-  const dateLabel = (i) => {
-    const dt = new Date(Date.UTC(2026, 0, 1 + i));
-    return `${MN[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
-  };
+
   const activeVal = active !== null ? days[active] : null;
+  const activeLabel = active !== null && cells[active] ? cells[active].label : '';
   const tipX = active !== null ? Math.min(80, Math.max(20, (((active % COLS) + 0.5) / COLS) * 100)) : 50;
   const tipBottom = active !== null ? ((rows - Math.floor(active / COLS)) / rows) * 100 : 0;
 
@@ -2229,7 +2258,7 @@ function YearCalendar({ days }) {
             role="status"
             style={{ left: `${tipX}%`, bottom: `calc(${tipBottom}% + 8px)` }}
           >
-            <span className="cal-tip-date">{dateLabel(active)}</span>
+            <span className="cal-tip-date">{activeLabel}</span>
             <span className="cal-tip-dot" aria-hidden="true">&middot;</span>
             <span className="cal-tip-val">
               {typeof activeVal === 'number'
@@ -2240,38 +2269,36 @@ function YearCalendar({ days }) {
             </span>
           </div>
         )}
-        <div className="cal-grid">
-          {days.map((v, i) => {
-            const label = dateLabel(i);
-            const t = typeof v === 'number' && v > 0 ? v / max : 0;
-            const isPeak = t >= 0.6;
-            const isMid = t > 0 && !isPeak;
-            const cls = `cal-cell${isPeak ? ' cal-peak' : isMid ? ' cal-active' : ''}${active === i ? ' is-sel' : ''}`;
-            const stagger = ((i * 37) % 17) * 0.18;
-            const dur = (isPeak ? 2.3 : 2.9) + ((i * 13) % 7) * 0.22;
-            const inDelay = Math.min(0.55, (i / days.length) * 0.55);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={cls}
-                aria-label={`${label}: ${typeof v === 'number' ? `${fmt(v)} messages` : 'no data'}`}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive((cur) => (cur === i ? null : cur))}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActive((cur) => (cur === i ? null : i));
-                }}
-                style={{
-                  background: color(v),
-                  ...(isPeak || isMid
-                    ? { '--in-d': `${inDelay.toFixed(2)}s`, '--pulse-d': `${(inDelay + stagger).toFixed(2)}s`, '--dur': `${dur.toFixed(2)}s` }
-                    : null),
-                }}
-              />
-            );
-          })}
+        <div
+          className="cal-grid"
+          onMouseOver={(e) => {
+            const idx = idxFromTarget(e.target);
+            if (idx !== null) setActive(idx);
+          }}
+          onFocus={(e) => {
+            const idx = idxFromTarget(e.target);
+            if (idx !== null) setActive(idx);
+          }}
+          onBlur={(e) => {
+            const idx = idxFromTarget(e.target);
+            if (idx !== null) setActive((cur) => (cur === idx ? null : cur));
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            const idx = idxFromTarget(e.target);
+            if (idx !== null) setActive((cur) => (cur === idx ? null : idx));
+          }}
+        >
+          {cells.map((cell, i) => (
+            <button
+              key={i}
+              type="button"
+              data-idx={i}
+              className={active === i ? `${cell.baseCls} is-sel` : cell.baseCls}
+              aria-label={cell.aria}
+              style={cell.style}
+            />
+          ))}
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '14px', fontSize: '11px', fontWeight: 600, opacity: 0.75 }}>
@@ -2498,6 +2525,7 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
     const cn = community && community.members ? community.members : null;
     const footCopy = `One of ${cn ? fmt(cn) + ' active members · ' : ''}${fmt(cm || 0)} community messages`;
     fitFont(600, 32, footCopy, 900, SANS);
+    x.textAlign = 'center';
     x.fillStyle = MUT;
     x.fillText(footCopy, W / 2, 1775);
     x.textAlign = 'left';
@@ -2678,30 +2706,17 @@ function FlexCard({ member, community, stats, onUnwrap }) {
     const dx = e.clientX - dragRef.current.x0;
     if (Math.abs(dx) > 8) {
       dragRef.current.moved = true;
-      setDragPct(Math.min(1, taps / 3 + Math.abs(dx) / 195));
+      const cap = (taps + 1) / 3;
+      setDragPct(Math.min(cap, taps / 3 + Math.abs(dx) / 140));
     }
   };
 
   const onPackPointerUp = (e) => {
     if (phase !== 'sealed' || !dragRef.current) return;
     e.stopPropagation();
-    const dx = e.clientX - dragRef.current.x0;
-    const wasDrag = dragRef.current.moved && Math.abs(dx) > 16;
     dragRef.current = null;
-    if (!wasDrag) {
-      setDragPct(0);
-      advanceRip();
-      return;
-    }
-    const finalPct = Math.min(1, taps / 3 + Math.abs(dx) / 195);
     setDragPct(0);
-    if (finalPct >= 0.62) {
-      triggerOpen();
-    } else {
-      const stepped = Math.min(2, Math.max(taps + 1, Math.round(finalPct * 3)));
-      setTaps(stepped);
-      setShakeKey((k) => k + 1);
-    }
+    advanceRip();
   };
 
   const onPackPointerCancel = (e) => {
@@ -2858,19 +2873,93 @@ function FlexCard({ member, community, stats, onUnwrap }) {
       )
     : null;
 
-  const [tilt, setTilt] = React.useState({ rx: 0, ry: 0 });
   const isOpen = phase === 'open';
   const isRipping = phase === 'ripping';
   const isSealed = phase === 'sealed';
 
-  const onCardMove = (e) => {
-    if (!isOpen || reduced) return;
+  const rxRaw = useMotionValue(0);
+  const ryRaw = useMotionValue(0);
+  const rx = useSpring(rxRaw, { stiffness: 260, damping: 22 });
+  const ry = useSpring(ryRaw, { stiffness: 260, damping: 22 });
+  const glintRef = React.useRef(null);
+  const cardDragRef = React.useRef(false);
+
+  const updateGlint = React.useCallback((px, py, op) => {
+    const el = glintRef.current;
+    if (!el) return;
+    if (op <= 0) {
+      el.style.opacity = '0';
+      return;
+    }
+    const gx = Math.round(50 + px * 95);
+    const gy = Math.round(50 + py * 95);
+    el.style.background = `radial-gradient(circle 150px at ${gx}% ${gy}%, rgba(255,255,255,0.24) 0%, rgba(223,255,58,0.16) 38%, transparent 72%)`;
+    el.style.opacity = String(op);
+  }, []);
+
+  const applyCardPointer = React.useCallback((e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    setTilt({ rx: -py * 9, ry: px * 9 });
+    const px = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+    const py = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+    const maxDeg = e.pointerType === 'touch' ? 28 : 20; // * ±0.5 => ±14deg touch, ±10deg mouse
+    rxRaw.set(-py * maxDeg);
+    ryRaw.set(px * maxDeg);
+    updateGlint(px, py, 1);
+  }, [rxRaw, ryRaw, updateGlint]);
+
+  const resetCardTilt = React.useCallback(() => {
+    cardDragRef.current = false;
+    rxRaw.set(0);
+    ryRaw.set(0);
+    updateGlint(0, 0, 0);
+  }, [rxRaw, ryRaw, updateGlint]);
+
+  const onCardPointerDown = (e) => {
+    if (!isOpen) return;
+    e.stopPropagation();
+    if (reduced) return;
+    cardDragRef.current = true;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    applyCardPointer(e);
   };
-  const onCardLeave = () => setTilt({ rx: 0, ry: 0 });
+  const onCardPointerMove = (e) => {
+    if (!isOpen || reduced) return;
+    if (e.pointerType !== 'mouse' && !cardDragRef.current) return;
+    if (cardDragRef.current) e.stopPropagation();
+    applyCardPointer(e);
+  };
+  const onCardPointerUp = (e) => {
+    if (!isOpen) return;
+    e.stopPropagation();
+    resetCardTilt();
+  };
+
+  // Subtle gyroscope tilt on supported mobile browsers (e.g. Android Chrome)
+  React.useEffect(() => {
+    if (!isOpen || reduced || typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+    if (typeof window.DeviceOrientationEvent.requestPermission === 'function') return;
+    let baseBeta = null;
+    let baseGamma = null;
+    const onOrient = (e) => {
+      if (cardDragRef.current || e.beta == null || e.gamma == null) return;
+      if (baseBeta === null) {
+        baseBeta = e.beta;
+        baseGamma = e.gamma;
+        return;
+      }
+      const dGamma = Math.max(-28, Math.min(28, e.gamma - baseGamma));
+      const dBeta = Math.max(-28, Math.min(28, e.beta - baseBeta));
+      const nx = dGamma / 28; // -1..1
+      const ny = dBeta / 28;  // -1..1
+      ryRaw.set(nx * 10);
+      rxRaw.set(-ny * 10);
+      updateGlint(nx * 0.45, ny * 0.45, Math.min(0.85, Math.hypot(nx, ny) * 0.9));
+    };
+    window.addEventListener('deviceorientation', onOrient, true);
+    return () => {
+      window.removeEventListener('deviceorientation', onOrient, true);
+    };
+  }, [isOpen, reduced, rxRaw, ryRaw, updateGlint]);
 
   const nameSize = (str, base, min) => {
     const len = Array.from(str || '').length;
@@ -2893,27 +2982,55 @@ function FlexCard({ member, community, stats, onUnwrap }) {
       </p>
 
       <div className="pack-stage" style={{ perspective: '900px' }}>
+        {isRipping && !reduced && (
+          <div className="pack-burst" aria-hidden="true">
+            <motion.div
+              className="pack-rays"
+              initial={{ scale: 0.35, rotate: 0, opacity: 0 }}
+              animate={{ scale: 1.38, rotate: 38, opacity: [0, 0.95, 0] }}
+              transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
+            />
+            <motion.div
+              className="pack-ring"
+              initial={{ scale: 0.45, opacity: 0.95 }}
+              animate={{ scale: 1.75, opacity: 0 }}
+              transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
+            />
+            <motion.div
+              className="pack-ring pack-ring-outer"
+              initial={{ scale: 0.35, opacity: 0.85 }}
+              animate={{ scale: 2.05, opacity: 0 }}
+              transition={{ duration: 0.68, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </div>
+        )}
         <motion.div
-          className={`card card-${design}${isOpen ? ' interactive' : ''}`}
-          onPointerMove={onCardMove}
-          onPointerLeave={onCardLeave}
+          className={`card card-${design}${isOpen ? ' interactive is-open' : ''}`}
+          style={isOpen && !reduced ? { rotateX: rx, rotateY: ry } : undefined}
+          onClick={(e) => { if (isOpen) e.stopPropagation(); }}
+          onTouchStart={(e) => { if (isOpen) e.stopPropagation(); }}
+          onTouchEnd={(e) => { if (isOpen) e.stopPropagation(); }}
+          onPointerDown={onCardPointerDown}
+          onPointerMove={onCardPointerMove}
+          onPointerUp={onCardPointerUp}
+          onPointerCancel={onCardPointerUp}
+          onPointerLeave={resetCardTilt}
           initial={false}
           animate={
             isSealed
-              ? { scale: 0.93, y: 12, opacity: 0.2, rotateX: 0, rotateY: 0 }
+              ? { scale: 0.93, y: 12, opacity: 0.2 }
               : isRipping
-                ? { scale: [0.93, 1.03, 1], y: [14, -6, 0], opacity: 1, rotateX: 0, rotateY: 0 }
-                : { scale: 1, y: 0, opacity: 1, rotateX: tilt.rx, rotateY: tilt.ry }
+                ? { scale: [0.93, 1.03, 1], y: [14, -6, 0], opacity: 1 }
+                : { scale: 1, y: 0, opacity: 1 }
           }
           transition={
             reduced
               ? { duration: 0 }
-              : isOpen
-                ? { type: 'spring', stiffness: 260, damping: 22 }
-                : { type: 'spring', stiffness: 320, damping: 24, delay: isRipping ? 0.14 : 0 }
+              : { type: 'spring', stiffness: 320, damping: 24, delay: isRipping ? 0.14 : 0 }
           }
         >
           <div className="card-sheen" aria-hidden="true" />
+          <div className="card-glint" ref={glintRef} aria-hidden="true" />
           <div className="card-corners" aria-hidden="true"><i /><i /><i /><i /></div>
           <span className="g" aria-hidden="true">26</span>
           {design === 'community' ? (
@@ -3206,12 +3323,34 @@ export function WrappedChapters() {
   const autoActive = !!(ready && !error && cur && !cur.noAuto && !slideLocked && !isLastSlide);
   const slideDuration = (cur && cur.ms) || 6400;
 
-  const [slideProg, setSlideProg] = React.useState(0);
   const [holdPaused, setHoldPaused] = React.useState(false);
   const [tabHidden, setTabHidden] = React.useState(false);
   const elapsedRef = React.useRef(0);
   const holdTimerRef = React.useRef(null);
   const didHoldRef = React.useRef(false);
+  const barRefs = React.useRef({});
+
+  const chapterIdx = cur ? cur.ch : 0;
+
+  const chapterRanges = React.useMemo(() => {
+    const map = new Map();
+    beats.forEach((bt, idx) => {
+      if (!map.has(bt.ch)) map.set(bt.ch, []);
+      map.get(bt.ch).push(idx);
+    });
+    return map;
+  }, [beats]);
+
+  const chapterKeys = React.useMemo(() => [...new Set(beats.map((x) => x.ch))], [beats]);
+
+  const setActiveBarDom = React.useCallback((frac) => {
+    const range = chapterRanges.get(chapterIdx) || [];
+    const el = barRefs.current[chapterIdx];
+    if (!el || !range.length) return;
+    const pos = range.indexOf(i);
+    if (pos < 0) return;
+    el.style.transform = `scaleX(${(pos + frac) / range.length})`;
+  }, [chapterIdx, chapterRanges, i]);
 
   React.useEffect(() => {
     const onVis = () => setTabHidden(document.hidden);
@@ -3221,8 +3360,8 @@ export function WrappedChapters() {
 
   React.useEffect(() => {
     elapsedRef.current = 0;
-    setSlideProg(0);
-  }, [i, currentMember.key]);
+    setActiveBarDom(autoActive ? 0 : 1);
+  }, [i, currentMember.key, autoActive, setActiveBarDom]);
 
   React.useEffect(() => {
     if (!autoActive || holdPaused || tabHidden) return;
@@ -3233,7 +3372,7 @@ export function WrappedChapters() {
       last = now;
       elapsedRef.current += dt;
       const p = Math.min(1, elapsedRef.current / slideDuration);
-      setSlideProg(p);
+      setActiveBarDom(p);
       if (p >= 1) {
         setI((v) => Math.min(v + 1, beats.length - 1));
         return;
@@ -3242,7 +3381,7 @@ export function WrappedChapters() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [autoActive, holdPaused, tabHidden, slideDuration, beats.length, i]);
+  }, [autoActive, holdPaused, tabHidden, slideDuration, beats.length, i, setActiveBarDom]);
 
   const startHold = () => {
     didHoldRef.current = false;
@@ -3337,26 +3476,13 @@ export function WrappedChapters() {
     }
   };
 
-  const chapterIdx = cur ? cur.ch : 0;
-
-  const chapterRanges = React.useMemo(() => {
-    const map = new Map();
-    beats.forEach((bt, idx) => {
-      if (!map.has(bt.ch)) map.set(bt.ch, []);
-      map.get(bt.ch).push(idx);
-    });
-    return map;
-  }, [beats]);
-
-  const chapterKeys = React.useMemo(() => [...new Set(beats.map((x) => x.ch))], [beats]);
-
   const barWidth = (ch) => {
     const range = chapterRanges.get(ch) || [];
     if (!range.length) return 0;
     if (i > range[range.length - 1]) return 100;
     if (range.includes(i)) {
       const pos = range.indexOf(i);
-      const frac = autoActive ? slideProg : 1;
+      const frac = autoActive ? Math.min(1, elapsedRef.current / slideDuration) : 1;
       return ((pos + frac) / range.length) * 100;
     }
     return 0;
@@ -3416,7 +3542,10 @@ export function WrappedChapters() {
           >
             {chapterKeys.map((ch) => (
               <div key={ch} className="bar">
-                <i style={{ transform: `scaleX(${barWidth(ch) / 100})` }} />
+                <i
+                  ref={(el) => { barRefs.current[ch] = el; }}
+                  style={{ transform: `scaleX(${barWidth(ch) / 100})` }}
+                />
               </div>
             ))}
           </div>

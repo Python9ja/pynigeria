@@ -181,6 +181,23 @@
   pointer-events: none;
   z-index: 0;
 }
+.card.is-open {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.card.is-open:active { cursor: grabbing; }
+.card-glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity .22s ease;
+  mix-blend-mode: screen;
+}
 @media (prefers-reduced-motion: no-preference) {
   .card-sheen { animation: cardsheen 6.5s ease-in-out infinite; }
   @keyframes cardsheen {
@@ -542,7 +559,7 @@
 
 /* ============ year calendar subtle active-day glow & tooltip ============ */
 .cal-wrap { position: relative; width: 100%; }
-.cal-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; contain: layout style paint; }
 .cal-cell { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; cursor: pointer; transition: transform .12s ease, outline-color .12s ease; }
 .cal-cell.is-sel { position: relative; z-index: 2; animation: none !important; transform: scale(1.28); outline: 1.5px solid #fff; outline-offset: 1px; }
 .cal-tip { position: absolute; z-index: 4; transform: translateX(-50%); pointer-events: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 11px; border-radius: 99px; background: var(--forest-deep); border: 1px solid rgba(223, 255, 58, .48); color: #fff; font: 700 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; box-shadow: 0 8px 22px rgba(0, 0, 0, .48); animation: caltip .14s cubic-bezier(.22, 1, .36, 1) both; }
@@ -556,16 +573,17 @@
     animation: calfade .45s ease-out var(--in-d, 0s) both, calpulse var(--dur, 3.2s) ease-in-out var(--pulse-d, 0s) infinite;
   }
   .cal-peak {
+    box-shadow: 0 0 6px rgba(223, 255, 58, .55);
     animation: calfade .45s ease-out var(--in-d, 0s) both, calpeak var(--dur, 2.6s) ease-in-out var(--pulse-d, 0s) infinite;
   }
   @keyframes calfade { from { opacity: .25; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
   @keyframes calpulse {
-    0%, 100% { opacity: .66; transform: scale(.95); }
-    50% { opacity: 1; transform: scale(1.04); filter: brightness(1.16); }
+    0%, 100% { opacity: .64; transform: scale(.96); }
+    50% { opacity: 1; transform: scale(1.03); }
   }
   @keyframes calpeak {
-    0%, 100% { opacity: .82; transform: scale(.96); box-shadow: 0 0 0 rgba(223, 255, 58, 0); }
-    50% { opacity: 1; transform: scale(1.08); box-shadow: 0 0 7px rgba(223, 255, 58, .72); }
+    0%, 100% { opacity: .76; transform: scale(.96); }
+    50% { opacity: 1; transform: scale(1.08); }
   }
 }
 
@@ -804,4 +822,43 @@
   font-weight: 700;
   color: #fff;
   letter-spacing: .01em;
+}
+
+/* NBA 2K-style GPU-only pack-open starburst (transform + opacity only) */
+.pack-burst {
+  position: absolute;
+  inset: -110px;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pack-rays {
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(223, 255, 58, .48) 0deg 8deg,
+    transparent 8deg 20deg,
+    rgba(25, 201, 104, .36) 20deg 26deg,
+    transparent 26deg 36deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .75) 36%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .75) 36%, transparent 68%);
+  will-change: transform, opacity;
+}
+.pack-ring {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  border: 2.5px solid var(--lime);
+  will-change: transform, opacity;
+}
+.pack-ring-outer {
+  border-color: rgba(25, 201, 104, .75);
+  border-width: 2px;
 }
