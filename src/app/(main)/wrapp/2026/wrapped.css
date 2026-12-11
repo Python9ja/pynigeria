@@ -58,7 +58,7 @@
 
 .bars { position: absolute; left: 28px; right: 28px; top: calc(14px + env(safe-area-inset-top)); display: flex; gap: 4px; z-index: 5; }
 .bar { flex: 1; height: 3px; border-radius: 2px; overflow: hidden; background: var(--off); }
-.bar i { display: block; width: 100%; height: 100%; background: var(--on); transform-origin: left; transition: transform .25s ease; }
+.bar i { display: block; width: 100%; height: 100%; background: var(--on); transform-origin: left; will-change: transform; }
 
 .chap { position: absolute; left: 28px; top: calc(28px + env(safe-area-inset-top)); font-size: 13px; font-weight: 600; z-index: 5; }
 .demo { position: absolute; right: 28px; top: calc(22px + env(safe-area-inset-top)); z-index: 6; border: 0; border-radius: 99px; padding: 7px 12px; font: 600 12px var(--font-sans); background: var(--btn); color: var(--bf); cursor: pointer; }

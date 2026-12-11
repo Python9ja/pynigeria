@@ -31,7 +31,7 @@ function buildBeats(p, community, cb) {
         <h2 className="big r" style={{ fontSize: 'clamp(38px, 11vw, 54px)', marginTop: '14px', '--d': '.2s' }}>{title}</h2>
         <p className="sf r" style={{ '--d': '.5s' }}>{subtitle}</p>
       </>
-    ));
+    ), { ms: 4400 });
 
   const mx = Math.max(...p.monthly);
   const pk = mx > 0 ? p.monthly.indexOf(mx) : -1;
@@ -255,7 +255,7 @@ function buildBeats(p, community, cb) {
 
   // Community: Top 10 leaderboard (with own-rank pinning)
   if (community.top10 && community.top10.length) {
-    add(0, 'mist', <LoudestTenReveal top10={community.top10} p={p} />);
+    add(0, 'mist', <LoudestTenReveal top10={community.top10} p={p} />, { ms: 8500 });
   }
 
   // Community: Hall of Fame
@@ -274,12 +274,12 @@ function buildBeats(p, community, cb) {
           </div>
         ))}
       </>
-    ));
+    ), { ms: 8500 });
   }
 
   // Last year, community level (bonus YoY)
   if (community.lastYear) {
-    add(0, 'night', <CommunityYoYReveal community={community} />);
+    add(0, 'night', <CommunityYoYReveal community={community} />, { ms: 8500 });
   }
 
   if (p.notFound) {
@@ -358,7 +358,7 @@ function buildBeats(p, community, cb) {
   if (p.quiz && p.quiz.ready && p.quiz.options && p.quiz.options.length) {
     add(1, 'aura2', (
       <MateQuiz options={p.quiz.options} onAnswer={cb.onQuizAnswer} />
-    ), { gate: 'quiz' });
+    ), { gate: 'quiz', ms: 3200 });
   }
 
   if (p.mate) {
@@ -417,7 +417,7 @@ function buildBeats(p, community, cb) {
     </>
   ));
 
-  add(2, 'mist', <ArchetypeReveal p={p} />);
+  add(2, 'mist', <ArchetypeReveal p={p} />, { ms: 8000 });
 
   // Identity receipts
   if (p.reasons && p.reasons.length) {
@@ -513,7 +513,7 @@ function buildBeats(p, community, cb) {
 
   if (p.firstMessage) {
     // First & last message (WhatsApp dark-mode chat bubbles)
-    add(3, 'aura', <FirstLastChatReveal firstMessage={p.firstMessage} lastMessage={p.lastMessage} />);
+    add(3, 'aura', <FirstLastChatReveal firstMessage={p.firstMessage} lastMessage={p.lastMessage} />, { ms: 8500 });
   }
 
   // Standout moments (project)
@@ -558,7 +558,7 @@ function buildBeats(p, community, cb) {
         <YearCalendar days={p.daySeries} />
         <p className="sf r" style={{ '--d': '.5s' }}>Brighter means louder. Tap or hover any square.</p>
       </>
-    ));
+    ), { ms: 9000 });
   }
 
   // Comeback moment
@@ -714,7 +714,7 @@ function buildBeats(p, community, cb) {
       stats={p.flexStats && p.flexStats.length ? p.flexStats : cs}
       onUnwrap={cb.onPackUnwrap}
     />
-  ), { gate: 'pack' });
+  ), { gate: 'pack', noAuto: true });
 
   if (p.summary) {
   // One-line summary
@@ -3202,12 +3202,74 @@ export function WrappedChapters() {
   const quizLocked = !!(cur && cur.gate === 'quiz' && !quizAnswered);
   const packLocked = !!(cur && cur.gate === 'pack' && !packUnwrapped);
   const slideLocked = quizLocked || packLocked;
+  const isLastSlide = i >= beats.length - 1;
+  const autoActive = !!(ready && !error && cur && !cur.noAuto && !slideLocked && !isLastSlide);
+  const slideDuration = (cur && cur.ms) || 6400;
+
+  const [slideProg, setSlideProg] = React.useState(0);
+  const [holdPaused, setHoldPaused] = React.useState(false);
+  const [tabHidden, setTabHidden] = React.useState(false);
+  const elapsedRef = React.useRef(0);
+  const holdTimerRef = React.useRef(null);
+  const didHoldRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  React.useEffect(() => {
+    elapsedRef.current = 0;
+    setSlideProg(0);
+  }, [i, currentMember.key]);
+
+  React.useEffect(() => {
+    if (!autoActive || holdPaused || tabHidden) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.max(0, Math.min(200, now - last));
+      last = now;
+      elapsedRef.current += dt;
+      const p = Math.min(1, elapsedRef.current / slideDuration);
+      setSlideProg(p);
+      if (p >= 1) {
+        setI((v) => Math.min(v + 1, beats.length - 1));
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [autoActive, holdPaused, tabHidden, slideDuration, beats.length, i]);
+
+  const startHold = () => {
+    didHoldRef.current = false;
+    clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = setTimeout(() => {
+      didHoldRef.current = true;
+      setHoldPaused(true);
+    }, 180);
+  };
+  const endHold = () => {
+    clearTimeout(holdTimerRef.current);
+    if (didHoldRef.current) setHoldPaused(false);
+  };
 
   const next = React.useCallback(() => {
     if (slideLocked) return;
     setI((v) => Math.min(v + 1, beats.length - 1));
   }, [beats.length, slideLocked]);
   const prev = React.useCallback(() => setI((v) => Math.max(v - 1, 0)), []);
+
+  const onZoneClick = (fn) => () => {
+    if (didHoldRef.current) {
+      didHoldRef.current = false;
+      return;
+    }
+    fn();
+  };
 
   React.useEffect(() => {
     const onKey = (e) => {
@@ -3290,8 +3352,13 @@ export function WrappedChapters() {
 
   const barWidth = (ch) => {
     const range = chapterRanges.get(ch) || [];
+    if (!range.length) return 0;
     if (i > range[range.length - 1]) return 100;
-    if (range.includes(i)) return ((range.indexOf(i) + 1) / range.length) * 100;
+    if (range.includes(i)) {
+      const pos = range.indexOf(i);
+      const frac = autoActive ? slideProg : 1;
+      return ((pos + frac) / range.length) * 100;
+    }
     return 0;
   };
 
@@ -3362,8 +3429,28 @@ export function WrappedChapters() {
             <span className="demo">{currentMember.notFound ? 'Community only' : currentMember.name}</span>
           )}
           <MusicPlayer chapter={chapterIdx} />
-          <div className="zl" aria-hidden="true" onClick={prev} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
-          <div className="zr" aria-hidden="true" onClick={next} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} />
+          <div
+            className="zl"
+            aria-hidden="true"
+            onClick={onZoneClick(prev)}
+            onPointerDown={startHold}
+            onPointerUp={endHold}
+            onPointerCancel={endHold}
+            onPointerLeave={endHold}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          />
+          <div
+            className="zr"
+            aria-hidden="true"
+            onClick={onZoneClick(next)}
+            onPointerDown={startHold}
+            onPointerUp={endHold}
+            onPointerCancel={endHold}
+            onPointerLeave={endHold}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          />
           <div className="body" ref={bodyRef} aria-live="polite">
             <div className="fit">
               <div className="in" key={`${currentMember.key}-${i}`}>{cur ? cur.html : null}</div>
