@@ -2090,7 +2090,7 @@ let flexDesign = 'classic';
 let flexAvatar = null;
 let flexUnwrapped = false;
 
-function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classic', avatar = null, community = null, yoy = null, personal = null }) {
+function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classic', avatar = null, community = null, yoy = null, personal = null, rank = null }) {
   const W = 1080, H = 1920;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -2098,7 +2098,8 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
   const name = (displayName || 'Your name').trim() || 'Your name';
   const arch = `The ${archetype || ''}`.trim();
   const list = (stats && stats.length ? stats : []).slice(0, 4);
-  const LIME = '#DFFF3A', MUT = '#9DBBAE';
+  const serial = rank ? `NO. ${String(rank).padStart(3, '0')}` : '2026 ED.';
+  const LIME = '#DFFF3A', GREEN = '#19C968', MUT = '#9DBBAE';
 
   const DISPLAY = '"Bricolage Grotesque", system-ui, sans-serif';
   const SANS = '"DM Sans", system-ui, sans-serif';
@@ -2106,7 +2107,7 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
   const fitFont = (weight, start, text, maxW, family = DISPLAY) => {
     let size = start;
     x.font = `${weight} ${size}px ${family}`;
-    while (x.measureText(text).width > maxW && size > 26) { size -= 4; x.font = `${weight} ${size}px ${family}`; }
+    while (x.measureText(text).width > maxW && size > 24) { size -= 4; x.font = `${weight} ${size}px ${family}`; }
     return size;
   };
   const rr = (px, py, w, h, r) => {
@@ -2122,7 +2123,29 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
     const parts = name.replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean);
     return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '26';
   };
+  const drawSerialPill = (rightX, topY) => {
+    x.save();
+    x.font = `800 28px ${DISPLAY}`;
+    const tw = x.measureText(serial).width;
+    const pw = tw + 44, ph = 54;
+    rr(rightX - pw, topY, pw, ph, 27);
+    x.fillStyle = 'rgba(223,255,58,0.12)'; x.fill();
+    x.strokeStyle = 'rgba(223,255,58,0.45)'; x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = LIME;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(serial, rightX - pw / 2, topY + ph / 2 + 2);
+    x.restore();
+  };
   const drawAvatar = (cx, cy, r) => {
+    // outer soft halo
+    x.save();
+    const halo = x.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.48);
+    halo.addColorStop(0, 'rgba(223,255,58,0.28)');
+    halo.addColorStop(1, 'rgba(223,255,58,0)');
+    x.fillStyle = halo;
+    x.beginPath(); x.arc(cx, cy, r * 1.48, 0, Math.PI * 2); x.fill();
+    x.restore();
+
     x.save();
     x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
     if (avatar && avatar.complete && avatar.naturalWidth) {
@@ -2132,10 +2155,13 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
       const dw = iw * sc, dh = ih * sc;
       x.drawImage(avatar, cx - dw / 2, cy - dh / 2, dw, dh);
     } else {
-      x.fillStyle = 'rgba(223,255,58,0.14)';
+      const avBg = x.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 8, cx, cy, r);
+      avBg.addColorStop(0, 'rgba(223,255,58,0.28)');
+      avBg.addColorStop(1, 'rgba(6,40,31,0.95)');
+      x.fillStyle = avBg;
       x.fill();
       x.fillStyle = LIME;
-      x.font = `800 ${Math.round(r * 0.62)}px ${DISPLAY}`;
+      x.font = `800 ${Math.round(r * 0.6)}px ${DISPLAY}`;
       x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(initials(), cx, cy + 4);
       x.textBaseline = 'alphabetic'; x.textAlign = 'left';
@@ -2143,134 +2169,228 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
     x.restore();
     x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
     x.strokeStyle = LIME; x.lineWidth = 6; x.stroke();
+    x.beginPath(); x.arc(cx, cy, r + 14, 0, Math.PI * 2);
+    x.strokeStyle = 'rgba(223,255,58,0.2)'; x.lineWidth = 2.5; x.stroke();
   };
   const paintBg = (top, mid, bot, glowCol) => {
-    const bg = x.createLinearGradient(0, 0, W * 0.6, H);
+    const bg = x.createLinearGradient(0, 0, W * 0.65, H);
     bg.addColorStop(0, top); bg.addColorStop(0.55, mid); bg.addColorStop(1, bot);
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    const glow = x.createRadialGradient(W * 0.85, H * 0.12, 40, W * 0.85, H * 0.12, 760);
+
+    // studio lighting pools
+    const glow = x.createRadialGradient(W * 0.86, H * 0.1, 40, W * 0.86, H * 0.1, 780);
     glow.addColorStop(0, glowCol); glow.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = glow; x.fillRect(0, 0, W, H);
-    const glow2 = x.createRadialGradient(W * 0.05, H * 0.95, 40, W * 0.05, H * 0.95, 700);
-    glow2.addColorStop(0, 'rgba(223,255,58,0.30)'); glow2.addColorStop(1, 'rgba(223,255,58,0)');
+    const glow2 = x.createRadialGradient(W * 0.08, H * 0.94, 40, W * 0.08, H * 0.94, 740);
+    glow2.addColorStop(0, 'rgba(223,255,58,0.26)'); glow2.addColorStop(1, 'rgba(223,255,58,0)');
     x.fillStyle = glow2; x.fillRect(0, 0, W, H);
+
+    // subtle diagonal foil sheen band
+    x.save();
+    const sheen = x.createLinearGradient(0, H * 0.15, W, H * 0.72);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.46, 'rgba(255,255,255,0.03)');
+    sheen.addColorStop(0.52, 'rgba(223,255,58,0.065)');
+    sheen.addColorStop(0.58, 'rgba(255,255,255,0.025)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = sheen; x.fillRect(0, 0, W, H);
+    x.restore();
+
+    // fine metallic micro-dot matrix
+    x.save();
+    x.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let gy = 56; gy < H - 40; gy += 44) {
+      for (let gx = 56; gx < W - 40; gx += 44) {
+        x.fillRect(gx, gy, 2.5, 2.5);
+      }
+    }
+    x.restore();
+
+    // outlined 26 watermark (right-aligned, fully visible)
     x.font = `800 520px ${DISPLAY}`;
-    x.strokeStyle = 'rgba(255,255,255,0.13)'; x.lineWidth = 2;
+    x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2.5;
     x.textAlign = 'right'; x.textBaseline = 'alphabetic';
-    x.strokeText('26', W - 72, H - 260);
+    x.strokeText('26', W - 76, H - 250);
     x.textAlign = 'left';
+
+    // collector's inner hairline frame + lime corner ticks
+    const m = 38, cr = 34;
+    rr(m, m, W - m * 2, H - m * 2, cr);
+    x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2; x.stroke();
+
+    const tl = 42;
+    x.strokeStyle = 'rgba(223,255,58,0.72)'; x.lineWidth = 5; x.lineCap = 'round';
+    // top-left
+    x.beginPath(); x.moveTo(m, m + tl); x.lineTo(m, m + cr); x.arcTo(m, m, m + cr, m, cr); x.lineTo(m + tl, m); x.stroke();
+    // top-right
+    x.beginPath(); x.moveTo(W - m - tl, m); x.lineTo(W - m - cr, m); x.arcTo(W - m, m, W - m, m + cr, cr); x.lineTo(W - m, m + tl); x.stroke();
+    // bottom-left
+    x.beginPath(); x.moveTo(m, H - m - tl); x.lineTo(m, H - m - cr); x.arcTo(m, H - m, m + cr, H - m, cr); x.lineTo(m + tl, H - m); x.stroke();
+    // bottom-right
+    x.beginPath(); x.moveTo(W - m - tl, H - m); x.lineTo(W - m - cr, H - m); x.arcTo(W - m, H - m, W - m, H - m - cr, cr); x.lineTo(W - m, H - m - tl); x.stroke();
   };
-  const statGrid = (x0, y0, colW, rowH, center) => {
+  const statTiles = (x0, y0, totalW, tileH, gap, center) => {
+    const tileW = (totalW - gap) / 2;
     list.forEach((st, idx) => {
-      const cellX = x0 + (idx % 2) * colW;
-      const tx = center ? cellX + colW / 2 : cellX;
-      const rowY = y0 + Math.floor(idx / 2) * rowH;
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const tx0 = x0 + col * (tileW + gap);
+      const ty0 = y0 + row * (tileH + gap);
+      const isHero = idx === 0;
+      rr(tx0, ty0, tileW, tileH, 28);
+      if (isHero) {
+        const hg = x.createLinearGradient(tx0, ty0, tx0 + tileW, ty0 + tileH);
+        hg.addColorStop(0, 'rgba(223,255,58,0.14)');
+        hg.addColorStop(1, 'rgba(255,255,255,0.04)');
+        x.fillStyle = hg;
+      } else {
+        x.fillStyle = 'rgba(255,255,255,0.045)';
+      }
+      x.fill();
+      x.strokeStyle = isHero ? 'rgba(223,255,58,0.38)' : 'rgba(255,255,255,0.11)';
+      x.lineWidth = 2; x.stroke();
+
       const val = String(st[0] ?? '—');
+      const tx = center ? tx0 + tileW / 2 : tx0 + 34;
       x.textAlign = center ? 'center' : 'left';
-      fitFont(800, 80, val, colW - 40);
-      x.fillStyle = '#FFFFFF';
-      x.fillText(val, tx, rowY);
-      x.font = `600 30px ${SANS}`;
+      fitFont(800, 74, val, tileW - 64);
+      x.fillStyle = isHero ? LIME : '#FFFFFF';
+      x.fillText(val, tx, ty0 + 102);
+      x.font = `700 26px ${SANS}`;
       x.fillStyle = MUT;
-      x.fillText(String(st[1] || '').toUpperCase(), tx, rowY + 52);
+      x.fillText(String(st[1] || '').toUpperCase(), tx, ty0 + 152);
       x.textAlign = 'left';
     });
   };
 
   if (design === 'community') {
-    paintBg('#052E22', '#04150F', '#0A0A0A', 'rgba(223,255,58,0.45)');
-    x.textAlign = 'center';
-    x.fillStyle = LIME;
-    x.font = `700 34px ${SANS}`;
-    try { x.letterSpacing = '8px'; } catch (e) { /* older canvas */ }
-    x.fillText('PYTHON 9JA COMMUNITY', W / 2, 190);
+    paintBg('#053124', '#04150F', '#060908', 'rgba(25,201,104,0.48)');
+    x.fillStyle = MUT;
+    x.font = `700 28px ${SANS}`;
+    try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
+    x.fillText('PYTHON 9JA COMMUNITY', 90, 146);
     try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-    fitFont(800, 108, '2026 WRAPPED', 920);
+    drawSerialPill(W - 90, 108);
+
+    x.textAlign = 'center';
+    fitFont(800, 92, '2026 WRAPPED', 900);
     x.fillStyle = '#FFFFFF';
-    x.fillText('2026 WRAPPED', W / 2, 325);
-    drawAvatar(W / 2, 600, 175);
-    fitFont(800, 100, name, 920);
+    x.fillText('2026 WRAPPED', W / 2, 290);
+    drawAvatar(W / 2, 555, 165);
+    fitFont(800, 96, name, 900);
     x.fillStyle = '#FFFFFF';
-    x.fillText(name, W / 2, 920);
-    fitFont(700, 44, arch, 820, SANS);
-    const pw = Math.min(920, x.measureText(arch).width + 80);
-    rr(W / 2 - pw / 2, 965, pw, 92, 46);
+    x.fillText(name, W / 2, 860);
+    fitFont(800, 40, arch, 820, DISPLAY);
+    const pw = Math.min(900, x.measureText(arch).width + 84);
+    rr(W / 2 - pw / 2, 905, pw, 84, 42);
     x.fillStyle = LIME; x.fill();
     x.fillStyle = '#0A0A0A'; x.textBaseline = 'middle';
-    x.fillText(arch, W / 2, 1014);
+    x.fillText(arch, W / 2, 949);
     x.textBaseline = 'alphabetic';
-    statGrid(120, 1245, 420, 230, true);
-    x.fillStyle = 'rgba(255,255,255,0.18)';
-    x.fillRect(90, 1710, 900, 3);
+    statTiles(90, 1085, 900, 200, 26, true);
+    x.fillStyle = 'rgba(255,255,255,0.14)';
+    x.fillRect(90, 1690, 900, 2);
     const cm = community && community.msgs ? community.msgs : msgs;
     const cn = community && community.members ? community.members : null;
     const footCopy = `One of ${cn ? fmt(cn) + ' active members · ' : ''}${fmt(cm || 0)} community messages`;
-    fitFont(600, 34, footCopy, 920, SANS);
+    fitFont(600, 32, footCopy, 900, SANS);
     x.fillStyle = MUT;
-    x.fillText(footCopy, W / 2, 1795);
+    x.fillText(footCopy, W / 2, 1775);
     x.textAlign = 'left';
   } else if (design === 'poster') {
-    paintBg('#03130D', '#020A07', '#000000', 'rgba(25,201,104,0.5)');
-    x.fillStyle = LIME;
-    x.font = `700 34px ${SANS}`;
-    try { x.letterSpacing = '8px'; } catch (e) { /* older canvas */ }
-    x.fillText('PYTHON 9JA · 2026', 90, 200);
-    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-    const bigArch = arch.toUpperCase();
-    fitFont(800, 190, bigArch, 900);
-    x.fillStyle = LIME;
-    x.fillText(bigArch, 90, 420);
-    const first = list[0] || ['—', ''];
-    fitFont(800, 310, String(first[0]), 900);
-    x.fillStyle = '#FFFFFF';
-    x.fillText(String(first[0]), 90, 820);
-    x.font = `600 38px ${SANS}`;
+    paintBg('#041711', '#020907', '#000000', 'rgba(223,255,58,0.34)');
     x.fillStyle = MUT;
-    x.fillText(String(first[1] || '').toUpperCase(), 90, 895);
+    x.font = `700 30px ${SANS}`;
+    try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
+    x.fillText('PYTHON 9JA · 2026', 90, 148);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+    drawSerialPill(W - 90, 108);
+
+    const bigArch = arch.toUpperCase();
+    fitFont(800, 170, bigArch, 900);
+    x.fillStyle = LIME;
+    x.fillText(bigArch, 90, 370);
+
+    x.fillStyle = 'rgba(255,255,255,0.15)';
+    x.fillRect(90, 425, 900, 2);
+
+    const first = list[0] || ['—', ''];
+    fitFont(800, 300, String(first[0]), 900);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(String(first[0]), 90, 770);
+    x.font = `700 36px ${SANS}`;
+    x.fillStyle = MUT;
+    try { x.letterSpacing = '5px'; } catch (e) { /* older canvas */ }
+    x.fillText(String(first[1] || '').toUpperCase(), 90, 845);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+
     if (yoy && yoy.messages > 0 && typeof personal === 'number') {
       const pctv = Math.round(((personal - yoy.messages) / yoy.messages) * 100);
       const chip = `${fmt(yoy.messages)} in 2025 → ${fmt(personal)} in 2026 (${pctv >= 0 ? '+' : ''}${pctv}%)`;
-      fitFont(700, 40, chip, 836, SANS);
+      fitFont(700, 36, chip, 836, SANS);
       const cw = Math.min(900, x.measureText(chip).width + 64);
-      rr(90, 980, cw, 92, 46);
+      rr(90, 920, cw, 86, 43);
       x.fillStyle = 'rgba(223,255,58,0.12)'; x.fill();
-      x.strokeStyle = LIME; x.lineWidth = 3; x.stroke();
+      x.strokeStyle = 'rgba(223,255,58,0.6)'; x.lineWidth = 2.5; x.stroke();
       x.fillStyle = LIME; x.textBaseline = 'middle';
-      x.fillText(chip, 122, 1028);
+      x.fillText(chip, 122, 965);
       x.textBaseline = 'alphabetic';
     }
-    drawAvatar(W - 290, H - 540, 195);
-    fitFont(800, 114, name, 640);
+
+    x.fillStyle = 'rgba(255,255,255,0.14)';
+    x.fillRect(90, H - 565, 900, 2);
+
+    drawAvatar(W - 220, H - 390, 128);
+    fitFont(800, 108, name, 600);
     x.fillStyle = '#FFFFFF';
-    x.fillText(name, 90, H - 330);
-    const posterFoot = `Python 9ja 2026 · ${fmt(msgs || 0)} community messages`;
-    fitFont(500, 34, posterFoot, 900, SANS);
+    x.fillText(name, 90, H - 365);
+
+    x.fillStyle = 'rgba(255,255,255,0.12)';
+    x.fillRect(90, H - 205, 900, 2);
+    const posterFoot = `Python 9ja 2026 · ${fmt(msgs || 0)} messages`;
+    fitFont(600, 30, posterFoot, 680, SANS);
     x.fillStyle = MUT;
-    x.fillText(posterFoot, 90, H - 255);
-  } else {
-    paintBg('#06281F', '#04150F', '#0A0A0A', 'rgba(25,201,104,0.55)');
-    drawAvatar(W - 215, 330, 108);
-    x.fillStyle = MUT;
-    x.font = `600 32px ${SANS}`;
-    try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
-    x.fillText('MY PYTHON 9JA 2026', 90, 215);
-    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
-    fitFont(800, 160, name, 640);
-    x.fillStyle = '#FFFFFF';
-    x.fillText(name, 90, 460);
-    fitFont(800, 66, arch, 900);
-    x.fillStyle = LIME;
-    x.fillText(arch, 90, 580);
-    x.fillStyle = 'rgba(255,255,255,0.18)';
-    x.fillRect(90, 660, 900, 3);
-    statGrid(90, 830, 460, 240, false);
-    x.font = `500 32px ${SANS}`;
-    x.fillStyle = MUT;
-    x.fillText(`Python 9ja in 2026 · ${fmt(msgs || 0)} messages`, 90, H - 110);
+    x.fillText(posterFoot, 90, H - 135);
     x.textAlign = 'right';
+    x.font = `800 28px ${SANS}`;
+    x.fillStyle = GREEN;
+    x.fillText('PYTHON 9JA', W - 90, H - 135);
+    x.textAlign = 'left';
+  } else {
+    paintBg('#072C22', '#04150F', '#060908', 'rgba(25,201,104,0.52)');
+    x.fillStyle = MUT;
     x.font = `700 30px ${SANS}`;
-    x.fillStyle = '#19C968';
-    x.fillText('PYTHON 9JA', W - 90, H - 110);
+    try { x.letterSpacing = '6px'; } catch (e) { /* older canvas */ }
+    x.fillText('PYTHON 9JA · 2026', 90, 148);
+    try { x.letterSpacing = '0px'; } catch (e) { /* older canvas */ }
+    drawSerialPill(W - 90, 108);
+
+    fitFont(800, 142, name, 900);
+    x.fillStyle = '#FFFFFF';
+    x.fillText(name, 90, 345);
+
+    drawAvatar(172, 505, 82);
+
+    fitFont(800, 42, arch, 660, DISPLAY);
+    const apw = Math.min(680, x.measureText(arch).width + 64);
+    rr(290, 466, apw, 78, 39);
+    x.fillStyle = 'rgba(223,255,58,0.12)'; x.fill();
+    x.strokeStyle = 'rgba(223,255,58,0.4)'; x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = LIME; x.textBaseline = 'middle';
+    x.fillText(arch, 322, 507);
+    x.textBaseline = 'alphabetic';
+
+    statTiles(90, 740, 900, 230, 30, false);
+
+    x.fillStyle = 'rgba(255,255,255,0.14)';
+    x.fillRect(90, H - 205, 900, 2);
+    x.font = `600 30px ${SANS}`;
+    x.fillStyle = MUT;
+    x.fillText(`Python 9ja in 2026 · ${fmt(msgs || 0)} messages`, 90, H - 135);
+    x.textAlign = 'right';
+    x.font = `800 28px ${SANS}`;
+    x.fillStyle = GREEN;
+    x.fillText('PYTHON 9JA', W - 90, H - 135);
     x.textAlign = 'left';
   }
 
@@ -2534,9 +2654,33 @@ function FlexCard({ member, community, stats, onUnwrap }) {
       )
     : null;
 
+  const [tilt, setTilt] = React.useState({ rx: 0, ry: 0 });
   const isOpen = phase === 'open';
   const isRipping = phase === 'ripping';
   const isSealed = phase === 'sealed';
+
+  const onCardMove = (e) => {
+    if (!isOpen || reduced) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setTilt({ rx: -py * 9, ry: px * 9 });
+  };
+  const onCardLeave = () => setTilt({ rx: 0, ry: 0 });
+
+  const nameSize = (str, base, min) => {
+    const len = Array.from(str || '').length;
+    if (len <= 10) return base;
+    if (len <= 14) return Math.max(min, Math.round(base * 0.84));
+    if (len <= 19) return Math.max(min, Math.round(base * 0.7));
+    return min;
+  };
+  const statSize = (val) => {
+    const len = Array.from(String(val || '')).length;
+    if (len <= 8) return '20px';
+    if (len <= 12) return '17px';
+    return '15px';
+  };
 
   return (
     <>
@@ -2544,47 +2688,60 @@ function FlexCard({ member, community, stats, onUnwrap }) {
         {isSealed ? 'Unwrap your 2026 card.' : 'Your 2026, summed up.'}
       </p>
 
-      <div className="pack-stage">
+      <div className="pack-stage" style={{ perspective: '900px' }}>
         <motion.div
-          className={`card card-${design}`}
+          className={`card card-${design}${isOpen ? ' interactive' : ''}`}
+          onPointerMove={onCardMove}
+          onPointerLeave={onCardLeave}
           initial={false}
           animate={
             isSealed
-              ? { scale: 0.93, y: 12, opacity: 0.2 }
+              ? { scale: 0.93, y: 12, opacity: 0.2, rotateX: 0, rotateY: 0 }
               : isRipping
-                ? { scale: [0.93, 1.03, 1], y: [14, -6, 0], opacity: 1 }
-                : { scale: 1, y: 0, opacity: 1 }
+                ? { scale: [0.93, 1.03, 1], y: [14, -6, 0], opacity: 1, rotateX: 0, rotateY: 0 }
+                : { scale: 1, y: 0, opacity: 1, rotateX: tilt.rx, rotateY: tilt.ry }
           }
           transition={
             reduced
               ? { duration: 0 }
-              : { type: 'spring', stiffness: 320, damping: 24, delay: isRipping ? 0.14 : 0 }
+              : isOpen
+                ? { type: 'spring', stiffness: 260, damping: 22 }
+                : { type: 'spring', stiffness: 320, damping: 24, delay: isRipping ? 0.14 : 0 }
           }
         >
+          <div className="card-sheen" aria-hidden="true" />
+          <div className="card-corners" aria-hidden="true"><i /><i /><i /><i /></div>
           <span className="g" aria-hidden="true">26</span>
           {design === 'community' ? (
             <>
-              <small>Python 9ja Community</small>
+              <div className="card-topbar">
+                <small>Python 9ja Community</small>
+                <span className="card-serial">{editionTag}</span>
+              </div>
               <div className="card-title">2026 WRAPPED</div>
               {avatarEl}
-              <b>{displayName}</b>
+              <b style={{ fontSize: `${nameSize(displayName, 24, 17)}px` }}>{displayName}</b>
               <u>The {member.id}</u>
               <div className="cs">
                 {stats.slice(0, 4).map((x, idx) => (
                   <div key={idx}>
-                    <strong>{x[0]}</strong>
+                    <strong style={{ fontSize: statSize(x[0]) }}>{x[0]}</strong>
                     <em>{x[1]}</em>
                   </div>
                 ))}
               </div>
               <p className="ft">
-                One of {community.members ? `${fmt(community.members)} active members · ` : ''}{fmt(community.msgs)} messages
+                <span>One of {community.members ? `${fmt(community.members)} members · ` : ''}{fmt(community.msgs)} msgs</span>
               </p>
             </>
           ) : design === 'poster' ? (
             <>
-              <small>Python 9ja · 2026</small>
+              <div className="card-topbar">
+                <small>Python 9ja · 2026</small>
+                <span className="card-serial">{editionTag}</span>
+              </div>
               <div className="poster-arch">The {member.id}</div>
+              <div className="poster-rule" />
               <div className="poster-big">{firstStat[0]}</div>
               <div className="poster-lab">{firstStat[1]}</div>
               {yoyPct !== null && (
@@ -2593,29 +2750,36 @@ function FlexCard({ member, community, stats, onUnwrap }) {
                 </span>
               )}
               <div className="poster-foot">
-                <b>{displayName}</b>
+                <b style={{ fontSize: `${nameSize(displayName, 22, 16)}px` }}>{displayName}</b>
                 {avatarEl}
               </div>
-              <p className="ft">Python 9ja 2026 · {fmt(community.msgs)} messages</p>
+              <p className="ft">
+                <span>{fmt(community.msgs)} msgs</span>
+                <span className="ft-brand">PYTHON 9JA</span>
+              </p>
             </>
           ) : (
             <>
-              <div className="card-head">
-                <small>My Python 9ja 2026</small>
-                {avatarEl}
+              <div className="card-topbar">
+                <small>Python 9ja · 2026</small>
+                <span className="card-serial">{editionTag}</span>
               </div>
-              <b>{displayName}</b>
-              <u>The {member.id}</u>
+              <b style={{ fontSize: `${nameSize(displayName, 30, 19)}px` }}>{displayName}</b>
+              <div className="card-head">
+                {avatarEl}
+                <u>The {member.id}</u>
+              </div>
               <div className="cs">
                 {stats.slice(0, 4).map((x, idx) => (
                   <div key={idx}>
-                    <strong>{x[0]}</strong>
+                    <strong style={{ fontSize: statSize(x[0]) }}>{x[0]}</strong>
                     <em>{x[1]}</em>
                   </div>
                 ))}
               </div>
               <p className="ft">
-                Python 9ja in 2026: {fmt(community.msgs)} messages{community.topTopic ? `, top topic ${community.topTopic}` : ''}
+                <span>{fmt(community.msgs)} msgs in 2026</span>
+                <span className="ft-brand">PYTHON 9JA</span>
               </p>
             </>
           )}
@@ -2734,7 +2898,7 @@ function FlexCard({ member, community, stats, onUnwrap }) {
               className="flex-dl"
               onClick={(e) => {
                 e.stopPropagation();
-                drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs, design, avatar: avatarImg, community, yoy: member.yoy, personal: member.n });
+                drawSummaryCard({ displayName, archetype: member.id, stats, msgs: community.msgs, design, avatar: avatarImg, community, yoy: member.yoy, personal: member.n, rank: member.rank });
               }}
             >
               ⬇ Download PNG
@@ -2813,7 +2977,7 @@ export function WrappedChapters() {
     const stats = currentMember.flexStats && currentMember.flexStats.length
       ? currentMember.flexStats
       : [[fmt(currentMember.n), 'messages'], [fmt(currentMember.days), 'active days'], [currentMember.id || '—', 'archetype']];
-    drawSummaryCard({ displayName: name, archetype: currentMember.id, stats, msgs: community.msgs, design: flexDesign, avatar: flexAvatar, community, yoy: currentMember.yoy, personal: currentMember.n });
+    drawSummaryCard({ displayName: name, archetype: currentMember.id, stats, msgs: community.msgs, design: flexDesign, avatar: flexAvatar, community, yoy: currentMember.yoy, personal: currentMember.n, rank: currentMember.rank });
   }, [currentMember, community]);
 
   const onTryAnother = React.useCallback(() => {
