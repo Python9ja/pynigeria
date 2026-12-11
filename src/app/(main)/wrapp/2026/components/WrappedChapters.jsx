@@ -489,22 +489,8 @@ function buildBeats(p, community, cb) {
   }
 
   if (p.circle && p.circle.length) {
-  // Community circle
-  add(2, 'mist', (
-    <>
-      <p className="k r" style={{ '--d': '.1s' }}>No one builds alone.</p>
-      <h2 className="ln r" style={{ fontSize: '34px', margin: '0', '--d': '.2s' }}>Your community circle</h2>
-      <p className="r" style={{ margin: '8px 0 6px', fontWeight: 500, '--d': '.3s' }}>The people you vibed with most.</p>
-      {p.circle.map((name, k) => (
-        <div key={k} className="row r" style={{ '--d': `${0.4 + k * 0.12}s` }}>
-          <span className="n">{k + 1}</span>
-          <span className="t">{name}</span>
-          <span className="v">{p.top3Full && p.top3Full[k] && p.top3Full[k].scorePct != null ? `${p.top3Full[k].scorePct}%` : '\u2665'}</span>
-        </div>
-      ))}
-      <p className="sf r" style={{ '--d': '.8s' }}>Good chats happen with good people.</p>
-    </>
-  ));
+    // Community circle (real exchange counts + subtle relative fill bar)
+    add(2, 'mist', <CommunityCircleReveal circle={p.circle} top3Full={p.top3Full} />);
   }
 
   // ---- Chapter 3: Your timeline ----
@@ -835,6 +821,98 @@ function shortDay(str, yrSuffix) {
   const m2 = String(str).match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+\d{4})?$/);
   if (m2) return `${m2[1]} ${m2[2].slice(0, 3)} ${yrSuffix}`;
   return `${str} ${yrSuffix}`;
+}
+
+function CommunityCircleReveal({ circle, top3Full }) {
+  const reduced = useReducedMotion();
+  const hasCounts = Array.isArray(top3Full) && top3Full.some((x) => typeof x?.backAndForths === 'number' && x.backAndForths > 0);
+  const maxCounts = hasCounts
+    ? Math.max(1, ...top3Full.map((x) => x?.backAndForths || 0))
+    : 1;
+
+  return (
+    <>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.06 }}
+      >
+        No one builds alone.
+      </motion.p>
+      <motion.h2
+        className="ln"
+        style={{ fontSize: '34px', margin: '0' }}
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.16 }}
+      >
+        Your community circle
+      </motion.h2>
+      <motion.p
+        style={{ margin: '8px 0 6px', fontWeight: 500 }}
+        initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.24 }}
+      >
+        {hasCounts ? 'Ranked by back-and-forth chats.' : 'The people you vibed with most.'}
+      </motion.p>
+
+      {circle.map((name, k) => {
+        const info = top3Full && top3Full[k];
+        const count = info && typeof info.backAndForths === 'number' && info.backAndForths > 0
+          ? info.backAndForths
+          : null;
+        const pct = info && typeof info.scorePct === 'number'
+          ? Math.max(0.08, Math.min(1, info.scorePct / 100))
+          : count != null
+            ? Math.max(0.08, Math.min(1, count / maxCounts))
+            : null;
+        const d = 0.34 + k * 0.13;
+
+        return (
+          <motion.div
+            key={k}
+            className="row"
+            style={{ position: 'relative', overflow: 'hidden' }}
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, delay: d, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {pct != null && (
+              <motion.span
+                aria-hidden="true"
+                initial={reduced ? { scaleX: pct } : { scaleX: 0 }}
+                animate={{ scaleX: pct }}
+                transition={{ duration: 0.6, delay: d + 0.08, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  transformOrigin: 'left center',
+                  background: k === 0 ? 'rgba(25, 201, 104, 0.16)' : 'rgba(25, 201, 104, 0.1)',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            <span className="n" style={{ position: 'relative', zIndex: 1 }}>{k + 1}</span>
+            <span className="t" style={{ position: 'relative', zIndex: 1 }}>{name}</span>
+            <span className="v" style={{ position: 'relative', zIndex: 1 }}>
+              {count != null ? fmt(count) : '\u2665'}
+            </span>
+          </motion.div>
+        );
+      })}
+
+      <motion.p
+        className="sf"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.8 }}
+      >
+        Good chats happen with good people.
+      </motion.p>
+    </>
+  );
 }
 
 function PostingRhythmReveal({ p }) {
