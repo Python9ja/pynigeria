@@ -3,14 +3,17 @@
 import React from 'react';
 
 // One track per chapter (index = chapter 0..4).
-// Swap files or add your own later — keep the array order.
 const TRACKS = [
-  { src: '/audio/track-1-phonk-trap.mp3',    label: 'Phonk Trap' },
-  { src: '/audio/track-2-drift-mode.mp3',    label: 'Drift Mode' },
-  { src: '/audio/track-3-limbo-city.mp3',    label: 'Limbo City' },
-  { src: '/audio/track-4-cell3xo-phonk.mp3', label: 'Cell3Xo Phonk' },
-  { src: '/audio/track-5-drive-phonk.mp3',   label: 'Drive Phonk' },
+  { src: '/audio/ch0-community.mp3', label: 'Funk Mandala' },
+  { src: '/audio/ch1-footprint.mp3', label: 'No Reply' },
+  { src: '/audio/ch2-identity.mp3',  label: 'Fainted' },
+  { src: '/audio/ch3-timeline.mp3',  label: 'L.E.S.' },
+  { src: '/audio/ch4-finale.mp3',    label: 'Amu N Efe' },
 ];
+
+const TARGET_VOL = 0.78;
+const FADE_MS = 650;
+const clampVol = (v) => Math.max(0, Math.min(1, v));
 
 const pill = {
   border: 0,
@@ -36,65 +39,78 @@ const EQ = (
 
 export default function MusicPlayer({ chapter = 0, hidden = false }) {
   const [playing, setPlaying] = React.useState(false);
-  const audioRef = React.useRef(null);
+  const currentRef = React.useRef(null);
+  const fadingRef = React.useRef(null);
+  const fadeRafRef = React.useRef(null);
   const playingRef = React.useRef(false);
+  const activeSrcRef = React.useRef(null);
   const chapterRef = React.useRef(chapter);
   chapterRef.current = chapter;
 
   const trackFor = (ch) => TRACKS[Math.min(Math.max(ch, 0), TRACKS.length - 1)];
 
-  // create the audio element once (client only)
-  React.useEffect(() => {
-    const a = new Audio();
-    a.loop = true;
-    a.preload = 'auto';
-    audioRef.current = a;
-    return () => {
-      a.pause();
-      audioRef.current = null;
-    };
+  const stopFade = React.useCallback(() => {
+    if (fadeRafRef.current) {
+      cancelAnimationFrame(fadeRafRef.current);
+      fadeRafRef.current = null;
+    }
+    if (fadingRef.current) {
+      fadingRef.current.pause();
+      fadingRef.current.src = '';
+      fadingRef.current = null;
+    }
   }, []);
 
-  // Autoplay: browsers block UNMUTED autoplay, so we:
-  //  1) try normal (audible) autoplay first
-  //  2) if blocked, start playback immediately MUTED (allowed by policy),
-  //     then unmute on the first tap/keypress anywhere on the page —
-  //     so music is already rolling the moment you arrive.
+  const makeAudio = (src, vol = TARGET_VOL, muted = false) => {
+    const a = new Audio(src);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = clampVol(vol);
+    a.muted = muted;
+    return a;
+  };
+
+  // Autoplay on mount (with muted fallback unlocked on first gesture)
   React.useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
+    let alive = true;
+    const initialSrc = trackFor(chapterRef.current).src;
+    const a = makeAudio(initialSrc, TARGET_VOL, false);
+    currentRef.current = a;
+    activeSrcRef.current = initialSrc;
 
-    const start = () => {
-      if (!a.src) a.src = trackFor(chapterRef.current).src;
-      a.muted = false;
-      a.play()
-        .then(() => {
-          playingRef.current = true;
-          setPlaying(true);
-        })
-        .catch(() => {
-          // muted autoplay fallback
-          a.muted = true;
-          a.play()
-            .then(() => {
-              playingRef.current = true;
-              setPlaying(true);
-            })
-            .catch(() => {});
-        });
-    };
-
-    start();
+    a.play()
+      .then(() => {
+        if (!alive) return;
+        playingRef.current = true;
+        setPlaying(true);
+      })
+      .catch(() => {
+        if (!alive) return;
+        a.muted = true;
+        a.play()
+          .then(() => {
+            if (!alive) return;
+            playingRef.current = true;
+            setPlaying(true);
+          })
+          .catch(() => {});
+      });
 
     const unmute = () => {
-      const el = audioRef.current;
-      if (el && el.muted) {
+      const el = currentRef.current;
+      if (el && (el.muted || el.paused)) {
         el.muted = false;
-        el.play().catch(() => {});
+        el.play()
+          .then(() => {
+            if (!alive) return;
+            playingRef.current = true;
+            setPlaying(true);
+          })
+          .catch(() => {});
       }
-      cleanup();
+      cleanupListeners();
     };
-    const cleanup = () => {
+    const cleanupListeners = () => {
       window.removeEventListener('pointerdown', unmute);
       window.removeEventListener('keydown', unmute);
       window.removeEventListener('touchstart', unmute);
@@ -102,31 +118,85 @@ export default function MusicPlayer({ chapter = 0, hidden = false }) {
     window.addEventListener('pointerdown', unmute);
     window.addEventListener('keydown', unmute);
     window.addEventListener('touchstart', unmute);
-    return cleanup;
-  }, []);
 
-  // switch to the chapter's song whenever the chapter changes
+    return () => {
+      alive = false;
+      cleanupListeners();
+      stopFade();
+      if (currentRef.current) {
+        currentRef.current.pause();
+        currentRef.current.src = '';
+        currentRef.current = null;
+      }
+    };
+  }, [stopFade]);
+
+  // Smooth crossfade whenever the chapter changes
   React.useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.src = trackFor(chapter).src;
-    a.currentTime = 0;
-    if (playingRef.current) {
-      a.play().catch(() => {});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter]);
+    const nextSrc = trackFor(chapter).src;
+    if (!currentRef.current || activeSrcRef.current === nextSrc) return;
+    activeSrcRef.current = nextSrc;
 
-  const toggle = () => {
-    const a = audioRef.current;
+    const prev = currentRef.current;
+    stopFade();
+
+    if (!playingRef.current) {
+      prev.pause();
+      prev.src = nextSrc;
+      prev.currentTime = 0;
+      prev.volume = TARGET_VOL;
+      return;
+    }
+
+    const next = makeAudio(nextSrc, 0, prev.muted);
+    fadingRef.current = prev;
+    currentRef.current = next;
+    next.play().catch(() => {});
+
+    const startVol = clampVol(prev.volume);
+    let t0 = null;
+    const step = (now) => {
+      if (t0 === null) t0 = now;
+      const p = Math.max(0, Math.min(1, (now - t0) / FADE_MS));
+      const ease = p * (2 - p);
+      if (fadingRef.current === prev) {
+        prev.volume = clampVol(startVol * (1 - ease));
+      }
+      if (currentRef.current === next) {
+        next.volume = clampVol(TARGET_VOL * ease);
+      }
+      if (p < 1) {
+        fadeRafRef.current = requestAnimationFrame(step);
+      } else {
+        fadeRafRef.current = null;
+        if (fadingRef.current === prev) {
+          prev.pause();
+          prev.src = '';
+          fadingRef.current = null;
+        }
+      }
+    };
+    fadeRafRef.current = requestAnimationFrame(step);
+  }, [chapter, stopFade]);
+
+  const toggle = (e) => {
+    e.stopPropagation();
+    const a = currentRef.current;
     if (!a) return;
     if (playingRef.current) {
+      stopFade();
       a.pause();
       playingRef.current = false;
       setPlaying(false);
     } else {
-      if (!a.src) a.src = trackFor(chapterRef.current).src;
+      const targetSrc = trackFor(chapterRef.current).src;
+      if (activeSrcRef.current !== targetSrc) {
+        a.src = targetSrc;
+        a.currentTime = 0;
+        activeSrcRef.current = targetSrc;
+      }
       a.muted = false;
+      a.volume = TARGET_VOL;
       a.play()
         .then(() => {
           playingRef.current = true;
