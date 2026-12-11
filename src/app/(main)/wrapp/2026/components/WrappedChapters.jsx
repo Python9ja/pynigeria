@@ -349,36 +349,9 @@ function buildBeats(p, community, cb) {
     add(1, 'forest', <RankReveal p={p} community={community} />);
   }
 
-  // Night owl / early bird
+  // Daily posting rhythm (100% day/night/morning breakdown)
   if (p.nightOwl != null || p.earlyBird != null) {
-    const rhythmVerdict =
-      p.nightOwl != null && p.earlyBird != null
-        ? p.nightOwl > p.earlyBird
-          ? 'Certified night owl.'
-          : p.earlyBird > p.nightOwl
-            ? 'Up with the first commit.'
-            : 'Perfectly balanced chaos.'
-        : p.nightOwl != null
-          ? 'You run on night-owl hours.'
-          : 'You run on early-bird hours.';
-    add(1, 'night', (
-      <>
-        <p className="k r" style={{ '--d': '.1s' }}>Your posting personality.</p>
-        <p className="big r lime" style={{ fontSize: 'clamp(30px, 9vw, 40px)', lineHeight: '1.08', '--d': '.25s' }}>{rhythmVerdict}</p>
-        <div className="rhythm-grid r" style={{ '--d': '.4s' }}>
-          <RhythmCard pct={p.nightOwl} label="Night owl" sub="late-night messages" color="var(--lime)" lead={p.nightOwl != null && (p.earlyBird == null || p.nightOwl >= p.earlyBird)} delay=".45s" />
-          <RhythmCard pct={p.earlyBird} label="Early bird" sub="early-morning messages" color="var(--green)" lead={p.earlyBird != null && p.nightOwl != null && p.earlyBird > p.nightOwl} delay=".6s" />
-        </div>
-        {(p.hour !== null || p.wd) && (
-          <p className="sf r" style={{ '--d': '.8s' }}>
-            {p.hour !== null ? `Peak hour: ${hr(p.hour)}.` : ''}
-            {p.hour !== null && p.wd ? ' ' : ''}
-            {p.wd ? `${p.wd} is your power day.` : ''}
-          </p>
-        )}
-        <p className="sf r" style={{ fontSize: '15px', '--d': '.95s' }}>Share of your messages sent late at night vs early in the morning.</p>
-      </>
-    ));
+    add(1, 'night', <PostingRhythmReveal p={p} />);
   }
 
   // Chat-mate quiz
@@ -862,6 +835,159 @@ function shortDay(str, yrSuffix) {
   const m2 = String(str).match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+\d{4})?$/);
   if (m2) return `${m2[1]} ${m2[2].slice(0, 3)} ${yrSuffix}`;
   return `${str} ${yrSuffix}`;
+}
+
+function PostingRhythmReveal({ p }) {
+  const reduced = useReducedMotion();
+  const night = Math.max(0, Math.min(100, Math.round(p.nightOwl || 0)));
+  const early = Math.max(0, Math.min(100 - night, Math.round(p.earlyBird || 0)));
+  const day = Math.max(0, 100 - night - early);
+
+  let verdict = 'Prime-time regular.';
+  if (night >= 25 && night > early) verdict = 'Certified night owl.';
+  else if (early >= 25 && early > night) verdict = 'Up with the first commit.';
+  else if (night >= 15 && early >= 15) verdict = 'Round-the-clock energy.';
+  else if (p.hour !== null && p.hour >= 18 && p.hour <= 22) verdict = 'Evening prime-timer.';
+  else if (p.hour !== null && p.hour >= 9 && p.hour <= 17) verdict = 'Daytime regular.';
+  else if (day < 75 && night > early) verdict = 'Leans late-night.';
+  else if (day < 75 && early > night) verdict = 'Leans early-morning.';
+
+  const segments = [
+    { id: 'day', label: 'Day & evening', hint: '8am – midnight', pct: day, color: '#19C968' },
+    { id: 'night', label: 'Late night', hint: 'midnight – 5am', pct: night, color: '#DFFF3A' },
+    { id: 'early', label: 'Early morning', hint: '5am – 8am', pct: early, color: '#9DBBAE' },
+  ];
+  const topPct = Math.max(day, night, early);
+
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <motion.p
+        className="k"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.06 }}
+      >
+        Your daily clock.
+      </motion.p>
+
+      <motion.p
+        className="big lime"
+        style={{ fontSize: 'clamp(30px, 9vw, 40px)', lineHeight: '1.08', marginTop: '10px' }}
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.36, delay: 0.16 }}
+      >
+        {verdict}
+      </motion.p>
+
+      {/* 100% stacked bar */}
+      <div
+        aria-label={`Day and evening ${day}%, late night ${night}%, early morning ${early}%`}
+        style={{
+          width: '100%',
+          height: '18px',
+          borderRadius: '99px',
+          background: 'rgba(255, 255, 255, 0.08)',
+          padding: '3px',
+          display: 'flex',
+          gap: '3px',
+          marginTop: '24px',
+          overflow: 'hidden',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+        }}
+      >
+        {segments.map((seg, idx) =>
+          seg.pct > 0 ? (
+            <motion.div
+              key={seg.id}
+              initial={reduced ? false : { flexGrow: 0, opacity: 0.4 }}
+              animate={{ flexGrow: seg.pct, opacity: 1 }}
+              transition={{ duration: 0.65, delay: 0.28 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                flexBasis: 0,
+                minWidth: seg.pct > 0 ? '6px' : 0,
+                height: '100%',
+                borderRadius: '99px',
+                background: seg.color,
+              }}
+            />
+          ) : null
+        )}
+      </div>
+
+      {/* 3 breakdown rows */}
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '18px' }}>
+        {segments.map((seg, idx) => {
+          const isLead = seg.pct === topPct && seg.pct > 0;
+          return (
+            <motion.div
+              key={seg.id}
+              initial={reduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.34, delay: 0.38 + idx * 0.09 }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                width: '100%',
+                padding: '13px 16px',
+                borderRadius: '14px',
+                background: isLead ? 'rgba(6, 40, 31, 0.85)' : 'rgba(255, 255, 255, 0.045)',
+                border: isLead ? `1px solid ${seg.color}` : '1px solid rgba(255, 255, 255, 0.09)',
+                textAlign: 'left',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: '11px',
+                  height: '11px',
+                  borderRadius: '50%',
+                  background: seg.color,
+                  flexShrink: 0,
+                  boxShadow: isLead ? `0 0 10px ${seg.color}` : 'none',
+                }}
+              />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: 'block', fontSize: '15.5px', fontWeight: 700, color: '#fff', lineHeight: 1.2 }}>
+                  {seg.label}
+                </b>
+                <small style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--mute)', marginTop: '2px' }}>
+                  {seg.hint}
+                </small>
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '26px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.03em',
+                  color: isLead ? seg.color : '#fff',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {seg.pct}%
+              </span>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {(p.hour !== null || p.wd) && (
+        <motion.p
+          className="sf"
+          style={{ marginTop: '18px', fontSize: '15px', color: 'var(--mute)' }}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, delay: 0.72 }}
+        >
+          {p.hour !== null ? `Peak hour: ${hr(p.hour)}` : ''}
+          {p.hour !== null && p.wd ? ' · ' : ''}
+          {p.wd ? `Power day: ${p.wd}` : ''}
+        </motion.p>
+      )}
+    </div>
+  );
 }
 
 const WA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
