@@ -2644,6 +2644,7 @@ function drawSummaryCard({ displayName, archetype, stats, msgs, design = 'classi
 function FlexCard({ member, community, stats, onUnwrap }) {
   const reduced = useReducedMotion();
   const [phase, setPhase] = React.useState(() => (flexUnwrapped ? 'open' : 'sealed'));
+  const [showBurst, setShowBurst] = React.useState(false);
   const [taps, setTaps] = React.useState(0);
   const [dragPct, setDragPct] = React.useState(0);
   const [shakeKey, setShakeKey] = React.useState(0);
@@ -2677,9 +2678,11 @@ function FlexCard({ member, community, stats, onUnwrap }) {
       setPhase('open');
       return;
     }
+    setShowBurst(true);
     const tUnlock = setTimeout(() => { if (onUnwrap) onUnwrap(); }, 460);
     const tDone = setTimeout(() => setPhase('open'), 680);
-    timersRef.current.push(tUnlock, tDone);
+    const tBurst = setTimeout(() => setShowBurst(false), 1250);
+    timersRef.current.push(tUnlock, tDone, tBurst);
   }, [onUnwrap, phase, reduced]);
 
   const advanceRip = React.useCallback(() => {
@@ -2982,27 +2985,34 @@ function FlexCard({ member, community, stats, onUnwrap }) {
       </p>
 
       <div className="pack-stage" style={{ perspective: '900px' }}>
-        {isRipping && !reduced && (
-          <div className="pack-burst" aria-hidden="true">
+        {showBurst && !reduced && typeof document !== 'undefined' && createPortal(
+          <div className="pack-burst-portal" aria-hidden="true">
             <motion.div
               className="pack-rays"
-              initial={{ scale: 0.35, rotate: 0, opacity: 0 }}
-              animate={{ scale: 1.38, rotate: 38, opacity: [0, 0.95, 0] }}
-              transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.45, rotate: 0, opacity: 0 }}
+              animate={{ scale: [0.45, 1.18, 1.5], rotate: 54, opacity: [0, 0.95, 0.85, 0] }}
+              transition={{ duration: 1.2, times: [0, 0.25, 0.65, 1], ease: [0.16, 1, 0.3, 1] }}
             />
             <motion.div
               className="pack-ring"
-              initial={{ scale: 0.45, opacity: 0.95 }}
-              animate={{ scale: 1.75, opacity: 0 }}
-              transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.45, opacity: 1 }}
+              animate={{ scale: 1.9, opacity: 0 }}
+              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
             />
             <motion.div
               className="pack-ring pack-ring-outer"
-              initial={{ scale: 0.35, opacity: 0.85 }}
-              animate={{ scale: 2.05, opacity: 0 }}
-              transition={{ duration: 0.68, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.38, opacity: 0.9 }}
+              animate={{ scale: 2.2, opacity: 0 }}
+              transition={{ duration: 1.1, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
             />
-          </div>
+            <motion.div
+              className="pack-flash"
+              initial={{ scale: 0.35, opacity: 0 }}
+              animate={{ scale: [0.35, 1.25], opacity: [0, 0.88, 0] }}
+              transition={{ duration: 0.42, times: [0, 0.25, 1], ease: 'easeOut' }}
+            />
+          </div>,
+          document.body
         )}
         <motion.div
           className={`card card-${design}${isOpen ? ' interactive is-open' : ''}`}
@@ -3258,7 +3268,8 @@ export function WrappedChapters() {
 
   // No phone entered yet -> fall back to the start (phone entry) page
   React.useEffect(() => {
-    if (!sessionStorage.getItem('wrapped_hash')) {
+    const isDemoQuery = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1';
+    if (!sessionStorage.getItem('wrapped_hash') && !isDemoQuery) {
       router.replace('/wrapp/phone');
     }
   }, [router]);
