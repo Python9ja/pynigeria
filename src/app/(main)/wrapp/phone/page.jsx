@@ -238,8 +238,25 @@ export default function PhoneEntry() {
             {loading ? 'Loading your story…' : 'Open my Wrapped →'}
           </button>
 
+          <button
+            type="button"
+            className="demo-try-btn"
+            disabled={loading}
+            onClick={() => {
+              setLoading(true);
+              sessionStorage.setItem('wrapped_hash', 'demo');
+              router.push('/wrapp/2026');
+            }}
+          >
+            <span>Just exploring?</span>
+            <span style={{ color: 'var(--lime)' }}>Try Demo</span>
+            <span className="demo-try-arrow" aria-hidden="true">→</span>
+          </button>
+
           <p style={{ fontSize: '12.5px', lineHeight: 1.55, color: 'var(--mute)', margin: '14px 0 0', textAlign: 'center' }}>
             Hashed on your device before anything is fetched — no raw phone number is sent or stored.
+            <br />
+            <span style={{ opacity: 0.85 }}>Demo number: <strong style={{ color: '#fff' }}>0800 000 2026</strong></span>
           </p>
         </form>
 
