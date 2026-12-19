@@ -102,7 +102,16 @@ export function WrappedProvider({ children }) {
 
   useEffect(() => {
     const loadReal = async () => {
-      const hash = sessionStorage.getItem('wrapped_hash');
+      let hash = sessionStorage.getItem('wrapped_hash');
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('demo') === '1') {
+          hash = 'demo';
+          sessionStorage.setItem('wrapped_hash', 'demo');
+        }
+      } catch {
+        /* ignore */
+      }
       if (!hash) {
         // No phone entered — story page redirects to /wrapp/phone
         setReady(true);

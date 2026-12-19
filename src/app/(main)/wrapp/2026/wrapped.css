@@ -824,41 +824,117 @@
   letter-spacing: .01em;
 }
 
-/* NBA 2K-style GPU-only pack-open starburst (transform + opacity only) */
-.pack-burst {
-  position: absolute;
-  inset: -110px;
+/* NBA 2K-style GPU-only pack-open starburst (portaled to body so it never affects slide scale-to-fit) */
+.pack-burst-portal {
+  position: fixed;
+  inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 40;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  mix-blend-mode: screen;
 }
 .pack-rays {
   position: absolute;
-  width: 460px;
-  height: 460px;
+  width: 560px;
+  height: 560px;
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(223, 255, 58, .48) 0deg 8deg,
-    transparent 8deg 20deg,
-    rgba(25, 201, 104, .36) 20deg 26deg,
+    rgba(223, 255, 58, .55) 0deg 9deg,
+    transparent 9deg 19deg,
+    rgba(25, 201, 104, .42) 19deg 26deg,
     transparent 26deg 36deg
   );
-  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .75) 36%, transparent 68%);
-  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .75) 36%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, .92) 38%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, .92) 38%, transparent 72%);
   will-change: transform, opacity;
 }
 .pack-ring {
   position: absolute;
-  width: 250px;
-  height: 250px;
+  width: 270px;
+  height: 270px;
   border-radius: 50%;
-  border: 2.5px solid var(--lime);
+  border: 3px solid var(--lime);
   will-change: transform, opacity;
 }
 .pack-ring-outer {
-  border-color: rgba(25, 201, 104, .75);
-  border-width: 2px;
+  border-color: rgba(25, 201, 104, .85);
+  border-width: 2.5px;
+}
+.pack-flash {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .88) 0%, rgba(223, 255, 58, .58) 32%, transparent 66%);
+  will-change: transform, opacity;
+}
+
+/* ============ phone entry "Try Demo" interactive button ============ */
+.demo-try-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 18px;
+  border: 1.5px solid rgba(223, 255, 58, .42);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(6, 40, 31, .78) 0%, rgba(12, 62, 46, .68) 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 0 0 0 rgba(223, 255, 58, 0), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), border-color .18s ease, box-shadow .22s ease, background .2s ease;
+}
+.demo-try-btn::after {
+  content: '';
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(223, 255, 58, .22) 50%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.demo-try-btn:hover:not(:disabled) {
+  border-color: rgba(223, 255, 58, .85);
+  box-shadow: 0 8px 24px rgba(223, 255, 58, .18), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transform: translateY(-1px);
+}
+.demo-try-btn:active:not(:disabled) {
+  transform: scale(.985);
+}
+.demo-try-btn:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+.demo-try-arrow {
+  display: inline-block;
+  color: var(--lime);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.demo-try-btn:hover:not(:disabled) .demo-try-arrow {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-try-btn::after {
+    animation: demosheen 3.6s ease-in-out infinite;
+  }
+  @keyframes demosheen {
+    0%, 58% { transform: translateX(-110%); opacity: 0; }
+    64% { opacity: 1; }
+    100% { transform: translateX(110%); opacity: 0; }
+  }
 }
